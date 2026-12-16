@@ -1,0 +1,14 @@
+---
+import Article from '../components/Article.astro';
+import { questions } from '../data/support.json';
+import site from '../data/site.json';
+---
+<Article title="Support" label={site.product} description="Get help opening JSONL and NDJSON files, choosing columns, and finding records.">
+  <div class="faq">{questions.map(({question,answer}) => <details>
+    <summary>{question}</summary><p>{answer}</p>
+  </details>)}</div>
+  <section><h2>Contact support</h2>
+    <p>Write to <a href={'mailto:' + site.email}>{site.email}</a>. Include your macOS version, app version, and steps to reproduce the issue. If a sample helps, use fictional data and remove anything sensitive.</p>
+    <p>To suggest a feature, choose <strong>Help → Send Suggestion…</strong> in the app.</p>
+  </section>
+</Article>

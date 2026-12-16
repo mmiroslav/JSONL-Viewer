@@ -1,0 +1,24 @@
+---
+const paths = {
+  arrow: 'M4 12h16m-7-7 7 7-7 7',
+  external: 'M6 18 18 6M6 6h12v12',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
+  down: 'M5 9l7 7 7-7',
+  next: 'M9 5l7 7-7 7',
+  previous: 'M15 5l-7 7 7 7',
+  close: 'M6 6l12 12M18 6 6 18',
+  zoomIn: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5M7 10.5h7M10.5 7v7',
+  zoomOut: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5M7 10.5h7',
+  file: 'M6 2h8l5 5v13c0 1-1 2-2 2H6c-1 0-2-1-2-2V4c0-1 1-2 2-2ZM14 2v6h5M8 12h7m-7 4h5',
+  folder: 'M2 7V5c0-1 .9-2 2-2h6l2 3h8a2 2 0 0 1 2 2v10c0 1-.9 2-2 2H4a2 2 0 0 1-2-2ZM2 9h20',
+  search: 'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5',
+  menu: 'M3 8h18M3 16h18',
+  reset: 'M3 10a9 9 0 1 1 1 7M3 4v6h6',
+  pointer: 'm4 3 6 18 3-8 8-3Z',
+  lock: 'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 15v2',
+  columns: 'M3 4h18v16H3ZM9 4v16M15 4v16',
+  pulse: 'M2 12h5l3-9 4 18 3-9h5'
+};
+const { name, size = 18 } = Astro.props;
+---
+<svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d={paths[name]} /></svg>

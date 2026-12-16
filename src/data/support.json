@@ -1,0 +1,36 @@
+{
+  "questions": [
+    {
+      "question": "Which files can I open?",
+      "answer": "You can open JSON Lines files (.jsonl or .jsonlines) and NDJSON files (.ndjson) on macOS 14 or later. Press ⌘O to add files or ⇧⌘O to add a folder. You can also drag a file from Finder."
+    },
+    {
+      "question": "How do I try it without a log file?",
+      "answer": "Choose Help → Open Sample Logs. Search for 503 in application.jsonl or open Workers → sync-worker.ndjson and search for pending. Expand a matching row to inspect the record."
+    },
+    {
+      "question": "Why is a line marked invalid?",
+      "answer": "Each physical line should hold one JSON object. Empty lines within the file, incomplete records, arrays, and scalar values remain visible at their original line numbers. Expand the row and choose Raw line to inspect it."
+    },
+    {
+      "question": "Why is a field missing from the table?",
+      "answer": "The initial column list comes from the first 128 lines. Choose Columns → Scan Entire File for Columns… to find fields that appear later. For a nested value, expand its row, then choose Show as Column from the field’s menu."
+    },
+    {
+      "question": "Can I change which field supplies the message?",
+      "answer": "Open Fields with ⌥⌘I. Choose a field for the message, timestamp, level, source, or category. Check the preview and click Save for This File. Each file keeps its own choices."
+    },
+    {
+      "question": "Why is the first search taking longer?",
+      "answer": "The app prepares a local search index in the background. On a large file you can browse rows while the first search waits for the index. Reopening an unchanged file can reuse that work."
+    },
+    {
+      "question": "How can I restore a missing file?",
+      "answer": "If a file was moved or macOS can no longer reopen it, use File → Add Files… or Add Folder… to select it again. Removing a sidebar reference leaves the original file on disk."
+    },
+    {
+      "question": "Does the app change or upload my logs?",
+      "answer": "No. The app opens files with read-only access and processes their contents on your Mac. Log viewing works offline. See the privacy policy for details about diagnostics and usage metrics."
+    }
+  ]
+}

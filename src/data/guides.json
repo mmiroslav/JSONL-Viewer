@@ -1,0 +1,31 @@
+{
+  "guides": [
+    {
+      "title": "Open either format on your Mac",
+      "intro": "JSON Lines (JSONL) and newline-delimited JSON (NDJSON) store one JSON value per line. JSONL Viewer displays each line as a separate row.",
+      "steps": [
+        "Drag a .jsonl, .ndjson, or .jsonlines file from Finder into the app. You can also press ⌘O to open several files at once.",
+        "Choose a file in the sidebar. To try both formats, choose Help → Open Sample Logs. Open application.jsonl under Debug logs, then expand Workers and select sync-worker.ndjson.",
+        "Select a row and press Space. Switch between All fields, JSON, and Raw line to compare the parsed record with its source."
+      ]
+    },
+    {
+      "title": "Find a failed request",
+      "intro": "The bundled application.jsonl sample contains a failed sync request. Its HTTP status appears inside a nested object.",
+      "steps": [
+        "Choose Help → Open Sample Logs, then select application.jsonl under Debug logs.",
+        "Press ⌘F and search for service_unavailable. The line remains visible even though the error code is outside the message column.",
+        "Expand the matching row to inspect the request, HTTP status, and retry flag. Clear the search to see what happened next."
+      ]
+    },
+    {
+      "title": "Follow a growing NDJSON log",
+      "intro": "Keep the latest matching entries in sight as a process writes to its log.",
+      "steps": [
+        "Open the file that the process is updating. If a new file appears in an existing folder, add the folder again to discover it.",
+        "Choose a log level or enter a search term. Click Auto-scroll in the status bar or press ⇧⌘F.",
+        "Scroll up to pause following. The file continues to refresh. Click Auto-scroll again to return to the newest matches."
+      ]
+    }
+  ]
+}

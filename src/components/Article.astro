@@ -1,0 +1,12 @@
+---
+import Layout from './Layout.astro';
+const {title, description, label, wide = false} = Astro.props;
+---
+<Layout title={title + ' · JSONL Viewer for Mac'} description={description}>
+  <article class:list={['document', 'wrap', {wide}]}>
+    <p class="eyebrow">{label}</p>
+    <h1>{title}</h1>
+    <p class="intro">{description}</p>
+    <slot />
+  </article>
+</Layout>

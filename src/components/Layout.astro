@@ -1,0 +1,66 @@
+---
+import '../styles/global.css';
+import site from '../data/site.json';
+import Icon from './Icon.astro';
+const { title, description, home = false, missing = false } = Astro.props;
+const nav = [['/features', 'Features'], ['/guides', 'Guides'], ['/changelog', 'What’s new'], ['/support', 'Support']];
+const path = Astro.url.pathname.replace(/(index)?\.html$/, '');
+const url = new URL(path, Astro.site);
+const image = new URL(site.features[0].image, Astro.site);
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={image} />
+  <meta property="og:url" content={url} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="/images/icon.png" />
+</head>
+<body class:list={{home}}>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top wrap">
+    <a class="brand" href="/"><img src="/images/icon.png" alt="" width="42" height="42" />{site.product}</a>
+    <nav id="navigation" aria-label="Main">
+      {nav.map(([href, label]) => <a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+    </nav>
+    <a class="button small" href={site.download}>Download <Icon name="external" size={16}/></a>
+    <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><Icon name="menu" size={24}/></button>
+  </header>
+  <main id="content"><slot /></main>
+  <footer class="wrap">
+    <span>© {new Date().getFullYear()} Miroslav Milivojevic</span>
+    <a href="/support">Support</a>
+    <a href="/privacy">Privacy</a>
+    <a href={site.download}>Mac App Store <Icon name="external" size={14}/></a>
+  </footer>
+  <script>
+    const menu = document.querySelector<HTMLButtonElement>('.menu')!;
+    const nav = document.getElementById('navigation')!;
+    const setOpen = (open: boolean) => {
+      nav.classList.toggle('open', open);
+      menu.setAttribute('aria-expanded', String(open));
+    };
+    menu.addEventListener('click', e => {
+      setOpen(!nav.classList.contains('open'));
+      if (!e.detail && nav.classList.contains('open')) nav.querySelector('a')?.focus();
+    });
+    document.addEventListener('click', e => {
+      if (!menu.contains(e.target as Node)) setOpen(false);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && nav.classList.contains('open')) {
+        setOpen(false);
+        menu.focus();
+      }
+    });
+  </script>
+</body>
+</html>

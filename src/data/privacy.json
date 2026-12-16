@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-16",
+  "sections": [
+    {
+      "title": "Your files",
+      "text": "Miroslav Milivojevic develops JSONL Viewer for Mac. You choose the files and folders it may read. The app processes log contents locally, never edits the originals, and does not upload them. You can read and search logs offline without creating an account."
+    },
+    {
+      "title": "Workspace and search data",
+      "text": "JSONL Viewer saves paths, macOS access bookmarks, search and filter settings, column choices, and other workspace preferences locally. The local search cache can contain log text and decoded values. The app periodically prunes older cache entries. Removing a file from the sidebar does not necessarily remove all saved preferences or cached data. Contact support for help clearing local data."
+    },
+    {
+      "title": "Diagnostics",
+      "text": "Versions with Sentry enabled send crash reports, selected performance traces, a startup event, and basic usage counts to help diagnose issues. These can include app and system information. Sentry may derive approximate location from the connection."
+    },
+    {
+      "title": "Usage analytics",
+      "text": "Versions with PostHog enabled report feature use, such as opening a file or applying a filter. Events can include a randomly generated installation identifier, time spent in the app, file size ranges, and result counts. PostHog can estimate location from the network connection. These events help identify features to improve. Session replay is disabled."
+    },
+    {
+      "title": "What stays on your Mac",
+      "text": "The app excludes log contents, file names and paths, JSON keys, clipboard contents, and search terms from usage analytics. Your workspace preferences and search index stay on your device."
+    },
+    {
+      "title": "Support and feedback",
+      "text": "If you contact support, your message, address, and attachments are used to handle the request. The email provider processes that correspondence. Help → Send Suggestion… opens a PostHog survey in your browser. You choose what to submit and whether to include a reply address. Please use synthetic examples and leave out passwords, personal information, and real logs."
+    },
+    {
+      "title": "Website",
+      "text": "Cloudflare serves the website and may process connection data, including your IP address, to deliver and protect its pages. The interactive example runs in your browser using bundled sample records. It does not send your demo searches to us. Apple handles downloads and App Store activity under its own privacy policy."
+    },
+    {
+      "title": "Your choices",
+      "text": "You can remove file references in the sidebar and quit the app to stop monitoring files. You can ask us to delete your support correspondence. We cannot remotely access or delete files stored solely on your Mac."
+    }
+  ]
+}

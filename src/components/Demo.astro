@@ -1,0 +1,114 @@
+---
+import app from '../samples/application.jsonl?raw';
+import network from '../samples/network.jsonl?raw';
+import worker from '../samples/sync-worker.ndjson?raw';
+import Icon from './Icon.astro';
+import '../styles/demo.css';
+
+// The demo only reads the same fictional fixtures bundled with the Mac app.
+const samples = [
+  ['application.jsonl', app], ['network.jsonl', network], ['sync-worker.ndjson', worker]
+].map(([name, text]) => ({
+  name,
+  rows: text.trim().split('\n').map((line, index) => {
+    const record = JSON.parse(line);
+    const time = (record.timestamp ?? record.date ?? record.time).slice(11, 23);
+    const level = (record.level ?? record.severity ?? (record.type === 'FATAL' ? 'FATAL' : 'INFO')).toUpperCase();
+    const message = record.message ?? record.msg ?? record.text ?? record.payload.text;
+    const source = record.source ?? record.service ?? record.component ?? '—';
+    return { number: index + 1, time, level: level === 'WARNING' ? 'WARN' : level, message, source, json: JSON.stringify(record, null, 2) };
+  })
+}));
+---
+<section id="demo" aria-label="Interactive sample log viewer">
+  <div class="window">
+    <aside aria-label="Sample files">
+      <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="files-title">Files</div>
+      <div class="folder"><Icon name="down" size={14}/><Icon name="folder" size={17}/>Debug logs</div>
+      {samples.map((sample, i) => <button class="pick" aria-pressed={i===0} data-file={i}>
+        <Icon name="file" size={16}/>{sample.name}
+      </button>)}
+    </aside>
+    <div class="pane">
+      <div class="tools">
+        <label class="search"><Icon name="search" size={17}/>
+          <input type="search" aria-label="Search sample logs" placeholder="Search all fields…" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="levels">
+          <select aria-label="Filter by log level">
+            <option value="">All levels</option>
+            <option value="INFO">Info</option><option value="DEBUG">Debug</option>
+            <option value="WARN">Warning</option><option value="ERROR">Error</option><option value="FATAL">Fatal</option>
+          </select><Icon name="down" size={14}/>
+        </label>
+      </div>
+      <div class="columns" aria-hidden="true"><span>Line</span><span>Time (UTC)</span><span>Level</span><span>Message</span><span>Source</span></div>
+      <div class="records">
+        {samples.map(({name, rows}, i) => <div data-sample={i} hidden={i!==0} aria-label={name}>
+          {rows.map(row => <details data-level={row.level}>
+            <summary class="columns">
+              <span><Icon name="next" size={12}/>{row.number}</span>
+              <span>{row.time}</span>
+              <span class="severity"><i></i>{row.level}</span>
+              <span>{row.message}</span>
+              <span>{row.source}</span>
+            </summary>
+            <pre><code>{row.json}</code></pre>
+          </details>)}
+        </div>)}
+        <div class="none" hidden>No matching lines. <button>Clear filters</button></div>
+      </div>
+      <div class="status">
+        <span aria-live="polite">{samples[0].rows.length} of {samples[0].rows.length} lines</span>
+        <button class="reset"><Icon name="reset" size={13}/> Reset demo</button>
+      </div>
+    </div>
+  </div>
+  <div class="demo-hint"><Icon name="pointer" size={17}/> <span>Try searching for <button>503</button> or expand a row to inspect its JSON.</span></div>
+</section>
+<script>
+  const demo = document.querySelector<HTMLElement>('#demo')!;
+  const search = demo.querySelector('input')!;
+  const level = demo.querySelector('select')!;
+  const samples = [...demo.querySelectorAll<HTMLElement>('[data-sample]')];
+  const picks = [...demo.querySelectorAll<HTMLButtonElement>('[data-file]')];
+  const empty = demo.querySelector<HTMLElement>('.none')!;
+  const count = demo.querySelector<HTMLElement>('.status span')!;
+  let selected = 0;
+
+  function filter() {
+    const query = search.value.toLowerCase().trim();
+    const lines = [...samples[selected].querySelectorAll('details')];
+    let matches = 0;
+    for (const row of lines) {
+      const match = row.querySelector('code')!.textContent!.toLowerCase().includes(query);
+      row.hidden = !match || Boolean(level.value && row.dataset.level !== level.value);
+      if (!row.hidden) matches++;
+    }
+    count.textContent = matches + ' of ' + lines.length + ' lines';
+    empty.hidden = matches !== 0;
+  }
+  function showFile(index: number) {
+    selected = index;
+    samples.forEach((file, i) => {
+      file.hidden = i !== index;
+      picks[i].setAttribute('aria-pressed', String(i === index));
+    });
+    search.value = level.value = '';
+    demo.querySelectorAll('details').forEach(row => row.open = false);
+    filter();
+  }
+  picks.forEach((pick, index) => pick.addEventListener('click', () => showFile(index)));
+  search.addEventListener('input', filter);
+  level.addEventListener('change', filter);
+  demo.querySelector('.reset')!.addEventListener('click', () => showFile(0));
+  empty.querySelector('button')!.addEventListener('click', () => { showFile(selected); search.focus(); });
+  demo.querySelector('.demo-hint button')!.addEventListener('click', () => {
+    showFile(0);
+    search.value = '503';
+    filter();
+    search.focus();
+  });
+  document.querySelector('a[href="#demo"]')?.addEventListener('click', () => search.focus({preventScroll: true}));
+</script>

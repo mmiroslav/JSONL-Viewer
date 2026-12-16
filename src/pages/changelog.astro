@@ -1,0 +1,15 @@
+---
+import Article from '../components/Article.astro';
+import { entries } from '../data/releases.json';
+import site from '../data/site.json';
+---
+<Article title="What’s new" label={site.product} description="Recent updates to JSONL Viewer for Mac.">
+  {entries.toSorted((a, b) => b.date.localeCompare(a.date)).map(release =>
+    <section>
+      <p class="eyebrow">Version {release.version} · <time datetime={release.date}>{new Date(release.date).toLocaleDateString('en-GB',{dateStyle:'long', timeZone:'UTC'})}</time></p>
+      <h2>{release.title}</h2>
+      <p>{release.text}</p>
+    </section>
+  )}
+  <a class="button primary" href={site.download}>View on the Mac App Store</a>
+</Article>

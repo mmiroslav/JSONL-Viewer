@@ -1,0 +1,14 @@
+---
+const strands = Array.from({length: 37}, (_, index) => index / 36);
+---
+<svg class="waves" width="100%" height="100%" viewBox="0 0 1600 480" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="tint">
+      <stop stop-color="#177ae4" /><stop offset=".23" stop-color="#30b6ff" />
+      <stop offset=".51" stop-color="#4867ef" /><stop offset=".82" stop-color="#5a6bf9" /><stop offset="1" stop-color="#894dec" />
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#tint)" stroke-width="1.05">
+    {strands.map(t => <path opacity={0.16 + 0.35 * t} d={`M-8 ${38 + t*340} C 156 ${55 + t*410} 202 ${363-t*337} 501 250 S 827 245 945 222 S 1285 ${-94 + 670*t} 1460 ${100 + t*280} Q 1540 ${196 + t*92} 1610 ${46 + t*375}`} />)}
+  </g>
+</svg>

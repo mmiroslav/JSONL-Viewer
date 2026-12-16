@@ -1,0 +1,138 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="screenshot-preview" aria-labelledby="preview-title">
+  <div class="controls">
+    <strong id="preview-title" aria-live="polite"></strong>
+    <div class="paging">
+      <button type="button" aria-label="Previous screenshot" aria-keyshortcuts="ArrowLeft" data-prev>
+        <Icon name="previous" />
+      </button>
+      <span class="position"></span>
+      <button type="button" aria-label="Next screenshot" aria-keyshortcuts="ArrowRight" data-next>
+        <Icon name="next" />
+      </button>
+    </div>
+    <button type="button" data-zoom aria-label="Zoom in">
+      <span class="in"><Icon name="zoomIn" size={21}/></span>
+      <span class="out"><Icon name="zoomOut" size={21}/></span>
+    </button>
+    <button type="button" data-close aria-label="Close preview" autofocus>
+      <Icon name="close" size={22}/>
+    </button>
+  </div>
+  <div class="picture">
+    <img alt="" width="2272" height="1420" draggable="false" />
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#screenshot-preview')!;
+  const triggers = [...document.querySelectorAll<HTMLButtonElement>('button[aria-controls="screenshot-preview"]')];
+  const title = dialog.querySelector('#preview-title')!;
+  const position = dialog.querySelector('.position')!;
+  const picture = dialog.querySelector<HTMLElement>('.picture')!;
+  const image = picture.querySelector('img')!;
+  const zoom = dialog.querySelector('button[data-zoom]')!;
+  let current = 0;
+  let opener: HTMLButtonElement;
+
+  function setZoom(enlarged: boolean, x = .5, y = .5) {
+    dialog.classList.toggle('enlarged', enlarged);
+    zoom.setAttribute('aria-label', enlarged ? 'Zoom out' : 'Zoom in');
+    // Keep the area the user picked visible when the screenshot grows.
+    picture.scrollLeft = enlarged ? image.clientWidth * x - picture.clientWidth / 2 : 0;
+    picture.scrollTop = enlarged ? image.clientHeight * y - picture.clientHeight / 2 : 0;
+  }
+
+  function show(index: number) {
+    current = (index + triggers.length) % triggers.length;
+    const trigger = triggers[current];
+    const thumbnail = trigger.querySelector('img')!;
+    image.src = thumbnail.src;
+    image.alt = thumbnail.alt;
+    title.textContent = trigger.dataset.title!;
+    position.textContent = (current + 1) + ' / ' + triggers.length;
+    setZoom(false);
+  }
+
+  triggers.forEach((trigger, index) => trigger.addEventListener('click', () => {
+    opener = trigger;
+    show(index);
+    dialog.showModal();
+  }));
+  dialog.querySelector<HTMLElement>('.paging')!.hidden = triggers.length < 2;
+  dialog.querySelector('[data-prev]')!.addEventListener('click', () => show(current - 1));
+  dialog.querySelector('[data-next]')!.addEventListener('click', () => show(current + 1));
+  dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => opener.focus({preventScroll: true}));
+  dialog.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      show(current + (event.key === 'ArrowRight' ? 1 : -1));
+    }
+  });
+  zoom.addEventListener('click', () => setZoom(!dialog.classList.contains('enlarged')));
+  image.addEventListener('click', event => {
+    setZoom(!dialog.classList.contains('enlarged'), event.offsetX / image.clientWidth, event.offsetY / image.clientHeight);
+  });
+</script>
+
+<style>
+  :global(html:has(#screenshot-preview[open])) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  dialog {
+    --room: calc(100dvh - 96px);
+    width: min(1500px, 94vw, var(--room) * 1.6);
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    border: 0;
+    padding: 0;
+    color: white;
+    background: transparent;
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    background: rgb(7 15 33 / 84%);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .controls, .paging:not([hidden]) {display:flex; align-items:center; gap:8px}
+  .controls {margin:0 0 14px; cursor:default}
+  strong {margin-right:auto; font-size:clamp(16px,1.6vw,21px); letter-spacing:-.025em; font-weight:580}
+  .position {font-size:14px; font-variant-numeric:tabular-nums; min-width:44px; text-align:center; color:#e1e9fa}
+  .controls button {
+    display:grid;
+    place-items:center;
+    width:42px;
+    height:42px;
+    flex-shrink:0;
+    border-radius:50%;
+    color:white;
+    background:#ffffff19;
+    box-shadow:inset 0 0 0 1px #ffffff12;
+  }
+  .controls button:is(:hover, :focus-visible) {background:#ffffff35}
+  .controls button:focus-visible {outline-offset:-3px}
+  .enlarged .in, dialog:not(.enlarged) .out {display:none}
+  .picture {max-height:var(--room); overflow:auto; overscroll-behavior:contain}
+  img {display:block; width:100%; height:auto; cursor:zoom-in}
+  .enlarged img {width:clamp(1136px,180%,2272px); cursor:zoom-out}
+  @media (max-width:620px), (max-height:440px) {
+    .controls, .paging:not([hidden]) {gap:3px}
+    .controls button {width:38px; height:38px}
+    .position {min-width:34px; font-size:13px}
+    strong {font-size:15px; line-height:1.2}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    dialog[open] {animation:appear .18s ease-out}
+    @keyframes appear {from {opacity:0; transform:translateY(6px) scale(.985)}}
+  }
+</style>

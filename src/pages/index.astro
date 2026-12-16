@@ -1,0 +1,32 @@
+---
+import Layout from '../components/Layout.astro';
+import Icon from '../components/Icon.astro';
+import Lines from '../components/Lines.astro';
+import Demo from '../components/Demo.astro';
+import site from '../data/site.json';
+import { entries } from '../data/releases.json';
+const current = entries.toSorted((a, b) => b.date.localeCompare(a.date))[0];
+---
+<Layout home title="JSONL Viewer for Mac · Open JSON Lines and NDJSON files" description={site.intro}>
+  <div class="stage">
+    <div class="hero wrap">
+      <a class="release" href="/changelog"><span>v{current.version}</span> What’s new <Icon name="next" size={13} /></a>
+      <h1>{site.headline} <em>{site.platform}</em></h1>
+      <p>{site.intro}</p>
+      <div class="actions">
+        <a class="button primary" href={site.download}><Icon name="download" size={20}/> Download for Mac</a>
+        <a class="button secondary" href="#demo">Try the demo <Icon name="down" size={16}/></a>
+      </div>
+      <small>Free on the Mac App Store <span>·</span> {site.requirement}</small>
+    </div>
+    <div class="showcase">
+      <Lines />
+      <Demo />
+    </div>
+  </div>
+  <section class="summary wrap">
+    <div><Icon name="columns" size={27}/><h2>Choose your columns</h2><p>Bring a nested value into the table and save a different layout for each file.</p><a href="/features">Explore features <Icon name="arrow" size={16}/></a></div>
+    <div><Icon name="pulse" size={27}/><h2>Follow a live log</h2><p>Keep new matches in view. Scroll back to inspect an error while the log keeps updating.</p><a href="/guides">Read the guides <Icon name="arrow" size={16}/></a></div>
+    <div><Icon name="lock" size={27}/><h2>Keep logs on your Mac</h2><p>Read your files offline without an account. The app leaves the original files untouched.</p><a href="/privacy">Read the privacy policy <Icon name="arrow" size={16}/></a></div>
+  </section>
+</Layout>

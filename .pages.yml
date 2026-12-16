@@ -1,0 +1,74 @@
+media:
+  input: public/images
+  output: /images
+content:
+  - name: site
+    label: Homepage and screenshots
+    type: file
+    path: src/data/site.json
+    fields:
+      - {name: product, label: App name, type: string, required: true}
+      - {name: download, label: Mac App Store URL, type: string, required: true}
+      - {name: email, label: Support email, type: string, required: true}
+      - {name: requirement, label: System requirement, type: string, required: true}
+      - {name: headline, label: Main headline, type: string, required: true}
+      - {name: platform, label: Highlighted ending, type: string, required: true}
+      - {name: intro, label: Introduction, type: text, required: true}
+      - name: features
+        label: Features and screenshots
+        type: object
+        list: true
+        fields:
+          - {name: title, type: string, required: true}
+          - {name: text, label: Description, type: text, required: true}
+          - {name: image, label: Screenshot, type: image, required: true}
+          - {name: alt, label: Accessible image description, type: string, required: true}
+  - name: releases
+    label: What's new
+    type: file
+    path: src/data/releases.json
+    fields:
+      - name: entries
+        label: Releases
+        type: object
+        list: true
+        fields:
+          - {name: version, type: string, required: true}
+          - {name: date, type: date, required: true}
+          - {name: title, type: string, required: true}
+          - {name: text, label: Release notes, type: text, required: true}
+  - name: guides
+    label: Guides
+    type: file
+    path: src/data/guides.json
+    fields:
+      - name: guides
+        type: object
+        list: true
+        fields:
+          - {name: title, type: string, required: true}
+          - {name: intro, label: Introduction, type: text, required: true}
+          - {name: steps, type: text, list: true, required: true}
+  - name: support
+    label: Support and FAQ
+    type: file
+    path: src/data/support.json
+    fields:
+      - name: questions
+        type: object
+        list: true
+        fields:
+          - {name: question, type: string, required: true}
+          - {name: answer, type: text, required: true}
+  - name: privacy
+    label: Privacy policy
+    type: file
+    path: src/data/privacy.json
+    fields:
+      - {name: date, label: Last updated, type: date, required: true}
+      - name: sections
+        type: object
+        list: true
+        fields:
+          - {name: title, type: string, required: true}
+          - {name: text, type: text, required: true}

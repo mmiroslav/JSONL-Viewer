@@ -1,0 +1,12 @@
+---
+import Article from '../components/Article.astro';
+import { guides } from '../data/guides.json';
+---
+<Article title="Working with JSONL and NDJSON" label="Guides" description="Learn how to open, search, and follow JSONL and NDJSON files using your own logs or the samples included with the app.">
+  {guides.map(guide => <section>
+    <h2>{guide.title}</h2>
+    <p>{guide.intro}</p>
+    <ol>{guide.steps.map(step => <li>{step}</li>)}</ol>
+  </section>)}
+  <a href="/support">Get help with JSONL Viewer →</a>
+</Article>
