@@ -41,8 +41,10 @@ This static site requires no custom build secrets. The Cloudflare dashboard mana
 
 For the first deployment, review the release notes, screenshots, support details and privacy text against the shipped app before merging. Check the Cloudflare-provided URL first. Then add `jsonlviewer.app` under **Settings → Domains & Routes → Add → Custom Domain**. Verify the homepage, support and privacy pages over HTTPS before updating any App Store or app links.
 
-## Existing app links
+## GitHub Pages and existing app links
 
-The original HTML and assets at the repository root serve the legacy GitHub Pages site. They are outside the Astro build. Keep these URLs working for installed copies of the app. After the custom domain is live, update the legacy homepage, support and privacy pages to point to their corresponding new URLs. In the meantime the existing GitHub Pages site and the new local draft are independent.
+[GitHub Pages](https://mmiroslav.github.io/JSONL-Viewer/) publishes the root of `main`. To refresh it, run `npm run pages:sync` after editing the Astro source or CMS data. Commit the generated root HTML and `assets/astro/` together with your changes. The export reuses `public/images/` and keeps the existing `support.html` and `privacy.html` links working for installed apps. Make content edits in `src/`. The next export overwrites the generated pages.
+
+Cloudflare builds directly from the source with `npm run build` and serves `dist/` at the site root. Its URLs do not include the GitHub project prefix. Once the custom domain is verified, the GitHub Pages URLs can redirect to the corresponding pages on that domain.
 
 To undo a release, revert its commit in GitHub. For a quick recovery, use Cloudflare’s version history to roll back as well. A dashboard rollback leaves the Git history unchanged.

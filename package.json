@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "pages:sync": "npm run build && node scripts/github-pages.mjs",
     "preview": "astro preview",
     "check": "npm run build && node --test tests/*.test.mjs && wrangler deploy --dry-run"
   },

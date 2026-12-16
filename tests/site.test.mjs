@@ -32,6 +32,29 @@ test('Local navigation, scripts, images and styles resolve', () => {
   }
 });
 
+test('GitHub Pages serves the same interface under /JSONL-Viewer/ and preserves app links', () => {
+  const prefix = '/JSONL-Viewer/';
+  const { exclude } = parse(read('_config.yml'));
+  for (const page of pages) {
+    const published = read(page);
+    const body = html => html.slice(html.indexOf('<body'));
+    const normalized = body(published)
+      .replaceAll(prefix + 'public/images/', '/images/')
+      .replaceAll(prefix + 'assets/astro/', '/_astro/')
+      .replaceAll(prefix, '/')
+      .replace(/href="\/(\w+)\.html"/g, 'href="/$1"');
+    assert.equal(normalized.trim(), body(read('dist/' + page)).trim(), 'Refresh ' + page + ' with npm run pages:sync');
+    for (const [, ref] of published.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
+      assert.ok(ref.startsWith(prefix), page + ' ' + ref);
+      const path = ref.slice(prefix.length) || 'index.html';
+      assert.ok(existsSync(path) && !exclude.some(p => path === p || path.startsWith(p + '/')), path);
+    }
+  }
+  for (const file of ['support.html', 'privacy.html']) {
+    assert.ok(read('index.html').includes('href="' + prefix + file + '"'));
+  }
+});
+
 test('Search metadata uses the public host and clean URLs', () => {
   const sitemap = read('dist/sitemap.xml');
   for (const page of pages) {

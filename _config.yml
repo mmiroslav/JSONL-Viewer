@@ -1,7 +1,8 @@
-# GitHub Pages serves the existing HTML while Cloudflare builds the Astro site.
+# GitHub Pages serves the generated HTML, compiled assets and shared images.
 exclude:
   - src
-  - public
+  - scripts
+  - public/robots.txt
   - tests
   - node_modules
   - dist
