@@ -5,6 +5,24 @@
       "date": "2026-12-14",
       "title": "Send suggestions from the app",
       "text": "Choose Help → Send Suggestion… to share an idea. Add an email address if you’d like a reply. This version also introduces basic usage metrics. Log contents, paths, and search terms stay on your Mac."
+    },
+    {
+      "version": "1.2",
+      "date": "2026-12-11",
+      "title": "Choose columns for each file",
+      "text": "Save a different set of columns for each log file. New menu commands let you reload a file, copy matching lines, or collapse all expanded rows. We also fixed a scrolling issue when filters narrow the results and added automatic crash reporting."
+    },
+    {
+      "version": "1.1",
+      "date": "2026-11-10",
+      "title": "Search large logs faster",
+      "text": "Start browsing while the app builds a search index in the background. It reuses the index when you reopen a file and refreshes growing logs faster. After a search or filter, copy all matching lines in their original order with one click."
+    },
+    {
+      "version": "1.0",
+      "date": "2026-11-09",
+      "title": "JSONL Viewer arrives on Mac",
+      "text": "Open JSONL and NDJSON files in a table. Search nested fields, filter by log level, and expand a row to inspect the original JSON. Turn on Auto-scroll to follow new entries as they arrive."
     }
   ]
 }
