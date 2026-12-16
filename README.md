@@ -48,3 +48,19 @@ For the first deployment, review the release notes, screenshots, support details
 Cloudflare builds directly from the source with `npm run build` and serves `dist/` at the site root. Its URLs do not include the GitHub project prefix. Once the custom domain is verified, the GitHub Pages URLs can redirect to the corresponding pages on that domain.
 
 To undo a release, revert its commit in GitHub. For a quick recovery, use Cloudflare’s version history to roll back as well. A dashboard rollback leaves the Git history unchanged.
+
+## Website interaction analytics
+
+The static site uses the [PostHog Capture API](https://posthog.com/docs/api/capture) for explicit actions on https://jsonlviewer.app only. Cloudflare Web Analytics handles traffic separately. No PostHog requests are made on page load. Localhost, Workers preview domains and the GitHub Pages mirror are excluded.
+
+For a production release, supply the two variables in `.env.example` to the Cloudflare **build** environment and rebuild. Use only the public project token for JSONL Viewer and the EU ingestion origin. Never supply a personal API key. Both values are public in the generated JavaScript. Keep the token unset when exporting GitHub Pages. To turn collection off, remove the build token and rebuild.
+
+| Event | When it fires | Properties |
+| --- | --- | --- |
+| `website.app_store_clicked` | Each App Store link click | `placement` (header, hero, footer, changelog), `demo_used` on this page |
+| `website.demo_clicked` | The visitor follows Try the demo | No additional properties |
+| `website.demo_used` | First use of each action per page | `action` (search, example, filter, switch_file, expand_row) |
+
+All events have `environment=website`, a fixed page label and a broad source (product_hunt, internal, other, direct_or_unknown). Product Hunt attribution uses its referrer hostname or a recognized `ref` or `utm_source` marker. It does not survive navigation to another page. The random ID is scoped to one loaded document. An App Store click is not an install. For demo-to-store conversion, count distinct page IDs using the demo and then clicking a store link on the same page. For actual installs use App Store Connect.
+
+The client skips PostHog when Do Not Track or Global Privacy Control is on, disables person processing and location enrichment, and omits cookies and the HTTP referrer. Keep the project's Discard client IP data setting on. Update the privacy notice if these practices change.

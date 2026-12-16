@@ -14,7 +14,7 @@ const current = entries.toSorted((a, b) => b.date.localeCompare(a.date))[0];
       <h1>{site.headline} <em>{site.platform}</em></h1>
       <p>{site.intro}</p>
       <div class="actions">
-        <a class="button primary" href={site.download}><Icon name="download" size={20}/> Download for Mac</a>
+        <a class="button primary" data-store="hero" href={site.download}><Icon name="download" size={20}/> Download for Mac</a>
         <a class="button secondary" href="#demo">Try the demo <Icon name="down" size={16}/></a>
       </div>
       <small>Free on the Mac App Store <span>·</span> {site.requirement}</small>

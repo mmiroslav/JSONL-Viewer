@@ -31,7 +31,7 @@ const image = new URL(site.features[0].image, Astro.site);
     <nav id="navigation" aria-label="Main">
       {nav.map(([href, label]) => <a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
     </nav>
-    <a class="button small" href={site.download}>Download <Icon name="external" size={16}/></a>
+    <a class="button small" data-store="header" href={site.download}>Download <Icon name="external" size={16}/></a>
     <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><Icon name="menu" size={24}/></button>
   </header>
   <main id="content"><slot /></main>
@@ -39,9 +39,11 @@ const image = new URL(site.features[0].image, Astro.site);
     <span>© {new Date().getFullYear()} Miroslav Milivojevic</span>
     <a href="/support">Support</a>
     <a href="/privacy">Privacy</a>
-    <a href={site.download}>Mac App Store <Icon name="external" size={14}/></a>
+    <a data-store="footer" href={site.download}>Mac App Store <Icon name="external" size={14}/></a>
   </footer>
   <script>
+    import { installAnalytics } from '../analytics.js';
+
     const menu = document.querySelector<HTMLButtonElement>('.menu')!;
     const nav = document.getElementById('navigation')!;
     const setOpen = (open: boolean) => {
@@ -61,6 +63,11 @@ const image = new URL(site.features[0].image, Astro.site);
         menu.focus();
       }
     });
+
+    const token = import.meta.env.PUBLIC_POSTHOG_PROJECT_TOKEN;
+    const host = import.meta.env.PUBLIC_POSTHOG_HOST;
+    if (import.meta.env.PROD) installAnalytics(token, host);
+    else if (!token || !host) console.warn('Website analytics disabled. Set PUBLIC_POSTHOG_PROJECT_TOKEN and PUBLIC_POSTHOG_HOST to configure PostHog.');
   </script>
 </body>
 </html>
