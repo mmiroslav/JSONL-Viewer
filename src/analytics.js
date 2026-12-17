@@ -1,4 +1,5 @@
-// One page view per document and explicit actions. No persistent storage, URLs or element text.
+// Only known routes and explicit actions. Never forward a browser URL or DOM text.
+const site = 'https://jsonlviewer.app';
 const storePositions = ['header', 'hero', 'footer', 'changelog'];
 const pages = ['features', 'guides', 'changelog', 'support', 'privacy'];
 
@@ -18,9 +19,11 @@ export function trafficSource(referrer, search) {
 }
 
 export function observeActions(doc, send) {
-  const pageViewed = () => send('website.page_viewed', {});
-  if (doc.prerendering) doc.addEventListener('prerenderingchange', pageViewed, { once: true });
-  else pageViewed();
+  if (doc.prerendering) {
+    doc.addEventListener('prerenderingchange', () => observeActions(doc, send), { once: true });
+    return;
+  }
+  send('$pageview', {});
 
   const demo = doc.getElementById('demo');
   const used = new Set();
@@ -63,31 +66,56 @@ export function observeActions(doc, send) {
   }, true);
 }
 
-export function installAnalytics(token, host) {
-  if (location.origin !== 'https://jsonlviewer.app' || !token?.startsWith('phc_') ||
-      host !== 'https://eu.i.posthog.com' || navigator.globalPrivacyControl ||
-      navigator.doNotTrack === '1' || !globalThis.crypto?.randomUUID) return;
+export function installAnalytics(token, host, win = window) {
+  if (!token?.startsWith('phc_') || host !== 'https://eu.i.posthog.com') return;
+  const { location, document, navigator, crypto } = win;
+  if (location.origin !== site || navigator.globalPrivacyControl ||
+      navigator.doNotTrack === '1' || !crypto?.randomUUID) return;
 
   const path = location.pathname.replace(/^\//, '').replace(/\/$/, '');
   const page = path === '' ? 'home' : pages.includes(path) ? path : 'other';
+  const pathname = page === 'home' ? '/' : page === 'other' ? '/404' : '/' + page;
   const source = trafficSource(document.referrer, location.search);
-  // One random ID groups interactions only within this document, never across pages or app installs.
-  const distinct_id = crypto.randomUUID();
-  observeActions(document, async (event, fields) => {
+  const referrer = trafficSource(document.referrer, '');
+  const pageviewId = crypto.randomUUID();
+  // Match posthog-js cookieless_mode: 'always'. PostHog assigns visitor and
+  // session IDs at ingestion. The random pageview ID only joins this document's events.
+  const common = {
+    environment: 'website', page, source,
+    $cookieless_mode: true, $process_person_profile: false, $geoip_disable: true,
+    $raw_user_agent: navigator.userAgent,
+    $pageview_id: pageviewId,
+    $host: 'jsonlviewer.app', $pathname: pathname, $current_url: site + pathname,
+  };
+  if (referrer === 'product_hunt') common.$referring_domain = 'producthunt.com';
+  if (referrer === 'internal') common.$referring_domain = 'jsonlviewer.app';
+  if (source === 'product_hunt' && referrer !== 'product_hunt') common.$utm_source = 'product_hunt';
+
+  async function capture(event, fields) {
     try {
-      await fetch(host + '/i/v0/e/', {
+      await win.fetch(host + '/i/v0/e/', {
         method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
         redirect: 'error', keepalive: true, headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          api_key: token, distinct_id, event,
-          properties: {
-            environment: 'website', page, source, ...fields,
-            $process_person_profile: false, $geoip_disable: true,
-          },
+          api_key: token, distinct_id: '$posthog_cookieless', event,
+          uuid: event === '$pageview' ? pageviewId : crypto.randomUUID(),
+          properties: { ...common, ...fields },
         }),
       });
     } catch {
       // Navigation and the demo must work even when analytics is blocked.
     }
+  }
+
+  observeActions(document, (event, fields) => {
+    if (event === '$pageview') {
+      const start = win.performance.now();
+      win.addEventListener('pagehide', () => capture('$pageleave', {
+        $prev_pageview_id: pageviewId,
+        $prev_pageview_pathname: pathname,
+        $prev_pageview_duration: (win.performance.now() - start) / 1000,
+      }), { once: true });
+    }
+    capture(event, fields);
   });
 }

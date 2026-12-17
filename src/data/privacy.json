@@ -30,8 +30,12 @@
       "text": "GitHub Pages and Cloudflare may process connection data such as your IP address to deliver and protect these pages. We use Cloudflare Web Analytics on jsonlviewer.app to measure traffic, referring sites and page performance. Apple handles downloads and App Store activity under its own privacy policy."
     },
     {
-      "title": "Website page views, clicks and demo use",
-      "text": "On jsonlviewer.app we use PostHog to count page views, clicks on App Store links and Try the demo, and use of the sample viewer. Opening a page counts even if you do not click anything. We record which features are used, such as searching, filtering and expanding a row. The events include the page type, a broad traffic source and a random identifier that lasts only for the current page. PostHog receives the connection IP address for delivery. We configure it to discard that address and skip location enrichment for these events. We do not send demo search terms, log contents or full URLs to PostHog. These measurements use no cookies, browser storage or session recordings. They are disabled when your browser sends Do Not Track or Global Privacy Control."
+      "title": "What we measure on jsonlviewer.app",
+      "text": "We use PostHog to count page views, estimate time on each page and see how people find the site, including visits from Product Hunt. We count a view when a page opens, even without a click. We also count clicks on App Store links and Try the demo, and which demo features people use. A random ID groups these actions for one page load. We send a standard address for each known page. Unknown paths are grouped under /404. We leave out query strings, URL fragments, full referring addresses, demo search terms and log contents."
+    },
+    {
+      "title": "How we count visits without cookies",
+      "text": "PostHog receives your IP address and your browser’s user agent, which describes the browser and operating system. It combines them with the site name and date to create a temporary code (a hash) that changes daily. This lets us estimate visitors and group page views into visits. PostHog removes the IP address and user agent before storing these events. We do not use location enrichment, visitor profiles, cookies, browser storage or session recordings for these measurements. We skip PostHog entirely when your browser sends Do Not Track or Global Privacy Control."
     },
     {
       "title": "Your choices",

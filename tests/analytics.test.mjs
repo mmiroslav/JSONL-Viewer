@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { observeActions, trafficSource } from '../src/analytics.js';
+import { installAnalytics, observeActions, trafficSource } from '../src/analytics.js';
 
 test('traffic sources are fixed labels even with a sensitive URL', () => {
   for (const [url, query, expected] of [
@@ -30,11 +30,21 @@ test('each store link has the right placement across both builds', () => {
   }
 });
 
+test('the generated mirror stays free of PostHog capture code and shows the policy', () => {
+  for (const name of readdirSync('dist').filter(name => name.endsWith('.html'))) {
+    assert.doesNotMatch(readFileSync(name, 'utf8'), /\$posthog_cookieless|\/i\/v0\/e\/|phc_/);
+  }
+  const policy = readFileSync('privacy.html', 'utf8');
+  assert.match(policy, /changes daily/);
+  assert.match(policy, /Do Not Track or Global Privacy Control/);
+  assert.doesNotMatch(policy, /only for the current page/);
+});
+
 test('a passive visit counts once even on a page without the demo', () => {
   const doc = { getElementById: () => null, addEventListener() {} };
   const events = [];
   observeActions(doc, (event, props) => events.push([event, props]));
-  assert.deepEqual(events, [['website.page_viewed', {}]]);
+  assert.deepEqual(events, [['$pageview', {}]]);
 });
 
 test('prerendering alone does not count as a page view', () => {
@@ -45,7 +55,7 @@ test('prerendering alone does not count as a page view', () => {
   doc.prerendering = false;
   doc.dispatchEvent(new Event('prerenderingchange'));
   doc.dispatchEvent(new Event('prerenderingchange'));
-  assert.deepEqual(events, ['website.page_viewed']);
+  assert.deepEqual(events, ['$pageview']);
 });
 
 test('store clicks are distinct from page views, demo intent and deduplicated feature use', () => {
@@ -58,7 +68,7 @@ test('store clicks are distinct from page views, demo intent and deduplicated fe
   const click = (store, href, button = 0) => doc[button ? 'auxclick' : 'click']({
     type: button ? 'auxclick' : 'click', button, target: { closest: () => ({ dataset: { store }, getAttribute: () => href }) },
   });
-  assert.deepEqual(events, [['website.page_viewed', {}]]);
+  assert.deepEqual(events, [['$pageview', {}]]);
   click(undefined, '#demo');
   click('hero');
   click('private', 'secret');
@@ -77,10 +87,112 @@ test('store clicks are distinct from page views, demo intent and deduplicated fe
   for (const state of ['true', 'false', 'false']) demo.click({ target: { closest: () => ({ getAttribute: () => state }) } });
   click('footer', '', 1);
   assert.deepEqual(events, [
-    ['website.page_viewed', {}],
+    ['$pageview', {}],
     ['website.demo_clicked', {}],
     ['website.app_store_clicked', { placement: 'hero', demo_used: false }],
     ...['search', 'filter', 'example', 'expand_row', 'switch_file'].map(action => ['website.demo_used', { action }]),
     ['website.app_store_clicked', { placement: 'footer', demo_used: true }],
   ]);
+});
+
+const token = 'phc_local_review_only';
+const host = 'https://eu.i.posthog.com';
+function browser(path = '/guides/?ref=producthunt&private=SECRET#SECRET') {
+  const requests = [];
+  const document = Object.assign(new EventTarget(), {
+    referrer: 'https://external.example/SECRET',
+    getElementById: () => null,
+  });
+  const win = Object.assign(new EventTarget(), {
+    document, navigator: { userAgent: 'Example browser' },
+    location: new URL(path, 'https://jsonlviewer.app'),
+    crypto, performance,
+    fetch: async (url, opts) => requests.push({ url, opts, ...JSON.parse(opts.body) }),
+  });
+  for (const [object, key] of [[win, 'sessionStorage'], [win, 'localStorage'], [document, 'cookie']]) {
+    Object.defineProperty(object, key, {
+      get() { assert.fail('Read ' + key); }, set() { assert.fail('Wrote ' + key); },
+    });
+  }
+  return { win, requests };
+}
+
+test('capture uses the server cookieless marker and only normalized website fields', () => {
+  const { win, requests } = browser();
+  installAnalytics(token, host, win);
+  const click = Object.assign(new Event('click'), { button: 0 });
+  Object.defineProperty(click, 'target', { value: { closest: () => ({ dataset: { store: 'header' } }) } });
+  win.document.dispatchEvent(click);
+  win.dispatchEvent(new Event('pagehide'));
+  win.dispatchEvent(new Event('pagehide'));
+  assert.deepEqual(requests.map(r => r.event), ['$pageview', 'website.app_store_clicked', '$pageleave']);
+  const id = requests[0].properties.$pageview_id;
+  assert.match(id, /^[0-9a-f-]{36}$/);
+  assert.equal(requests[0].uuid, id);
+  for (const { url, opts, api_key, distinct_id, properties: p } of requests) {
+    assert.equal(url, host + '/i/v0/e/');
+    assert.equal(api_key, token);
+    assert.equal(distinct_id, '$posthog_cookieless');
+    assert.equal(p.$cookieless_mode, true);
+    assert.equal(p.$process_person_profile, false);
+    assert.equal(p.$geoip_disable, true);
+    assert.equal(p.$host, 'jsonlviewer.app');
+    assert.equal(p.$pathname, '/guides');
+    assert.equal(p.$current_url, 'https://jsonlviewer.app/guides');
+    assert.equal(p.$pageview_id, id);
+    assert.equal(p.page, 'guides');
+    assert.equal(p.environment, 'website');
+    assert.equal(p.source, 'product_hunt');
+    assert.equal(p.$utm_source, 'product_hunt');
+    assert.equal(p.$raw_user_agent, win.navigator.userAgent);
+    assert.doesNotMatch(opts.body, /SECRET|external\.example|\$device_id|\$session_id|\$set|\$ip"/);
+    assert.equal(opts.credentials, 'omit');
+    assert.equal(opts.referrerPolicy, 'no-referrer');
+    assert.equal(opts.keepalive, true);
+    assert.equal(opts.redirect, 'error');
+  }
+  assert.equal(requests[1].properties.placement, 'header');
+  assert.equal(requests[2].properties.$prev_pageview_id, id);
+  assert.ok(requests[2].properties.$prev_pageview_duration >= 0);
+});
+
+test('only known paths and referring domains can appear in web properties', () => {
+  const ids = new Set();
+  for (const [path, expected] of [['/', '/'], ['/features', '/features'], ['/privacy/', '/privacy'],
+    ['/support', '/support'], ['/changelog', '/changelog'], ['/private/SECRET', '/404']]) {
+    const { win, requests } = browser(path);
+    win.document.referrer = 'https://www.producthunt.com/subpath/SECRET?campaign=SECRET';
+    installAnalytics(token, host, win);
+    const { properties: p, opts } = requests[0];
+    assert.equal(p.$pathname, expected);
+    assert.equal(p.$referring_domain, 'producthunt.com');
+    assert.equal(p.source, 'product_hunt');
+    assert.doesNotMatch(opts.body, /SECRET|private|campaign/);
+    assert.ok(!ids.has(p.$pageview_id));
+    ids.add(p.$pageview_id);
+  }
+});
+
+test('no events for unactivated prerenders, opt-outs, invalid config, mirrors or previews', () => {
+  for (const [path, config, preferences] of [
+    ['https://mmiroslav.github.io/JSONL-Viewer/'], ['http://localhost:4321/'],
+    ['https://preview.workers.dev/'], ['https://jsonlviewer.app.evil.example'],
+    ['/', [undefined, host]], ['/', [token, 'https://us.i.posthog.com']], ['/', ['wrong', host]],
+    ['/', undefined, { globalPrivacyControl: true }], ['/', undefined, { doNotTrack: '1' }],
+  ]) {
+    const { win, requests } = browser(path);
+    Object.assign(win.navigator, preferences);
+    installAnalytics(...(config || [token, host]), win);
+    win.dispatchEvent(new Event('pagehide'));
+    assert.deepEqual(requests, []);
+  }
+  const { win, requests } = browser();
+  win.document.prerendering = true;
+  installAnalytics(token, host, win);
+  win.dispatchEvent(new Event('pagehide'));
+  assert.deepEqual(requests, []);
+  win.document.prerendering = false;
+  win.document.dispatchEvent(new Event('prerenderingchange'));
+  win.dispatchEvent(new Event('pagehide'));
+  assert.deepEqual(requests.map(r => r.event), ['$pageview', '$pageleave']);
 });

@@ -66,8 +66,11 @@ const image = new URL(site.features[0].image, Astro.site);
 
     const token = import.meta.env.PUBLIC_POSTHOG_PROJECT_TOKEN;
     const host = import.meta.env.PUBLIC_POSTHOG_HOST;
-    if (import.meta.env.PROD) installAnalytics(token, host);
-    else if (!token || !host) console.warn('Website analytics disabled. Set PUBLIC_POSTHOG_PROJECT_TOKEN and PUBLIC_POSTHOG_HOST to configure PostHog.');
+    if (import.meta.env.PROD) {
+      if (token && host) installAnalytics(token, host);
+    } else if (!token || !host) {
+      console.warn('Website analytics disabled. Set PUBLIC_POSTHOG_PROJECT_TOKEN and PUBLIC_POSTHOG_HOST to configure PostHog.');
+    }
   </script>
 </body>
 </html>
