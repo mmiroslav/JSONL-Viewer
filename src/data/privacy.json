@@ -30,8 +30,8 @@
       "text": "GitHub Pages and Cloudflare may process connection data such as your IP address to deliver and protect these pages. We use Cloudflare Web Analytics on jsonlviewer.app to measure traffic, referring sites and page performance. Apple handles downloads and App Store activity under its own privacy policy."
     },
     {
-      "title": "Website clicks and demo use",
-      "text": "On jsonlviewer.app we use PostHog to count App Store link clicks, clicks on Try the demo and use of the sample viewer. We record which features are used, such as searching, filtering and expanding a row. The events include the page type, a broad traffic source and a random identifier that lasts only for the current page. PostHog receives the connection IP address for delivery. We configure it to discard that address and skip location enrichment for these events. We do not send demo search terms, log contents or full URLs to PostHog. These measurements use no cookies, browser storage or session recordings. They are disabled when your browser sends Do Not Track or Global Privacy Control."
+      "title": "Website page views, clicks and demo use",
+      "text": "On jsonlviewer.app we use PostHog to count page views, clicks on App Store links and Try the demo, and use of the sample viewer. Opening a page counts even if you do not click anything. We record which features are used, such as searching, filtering and expanding a row. The events include the page type, a broad traffic source and a random identifier that lasts only for the current page. PostHog receives the connection IP address for delivery. We configure it to discard that address and skip location enrichment for these events. We do not send demo search terms, log contents or full URLs to PostHog. These measurements use no cookies, browser storage or session recordings. They are disabled when your browser sends Do Not Track or Global Privacy Control."
     },
     {
       "title": "Your choices",

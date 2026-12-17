@@ -1,4 +1,4 @@
-// Only count explicit actions. No SDK, persistent storage, page URLs or element text.
+// One page view per document and explicit actions. No persistent storage, URLs or element text.
 const storePositions = ['header', 'hero', 'footer', 'changelog'];
 const pages = ['features', 'guides', 'changelog', 'support', 'privacy'];
 
@@ -18,6 +18,10 @@ export function trafficSource(referrer, search) {
 }
 
 export function observeActions(doc, send) {
+  const pageViewed = () => send('website.page_viewed', {});
+  if (doc.prerendering) doc.addEventListener('prerenderingchange', pageViewed, { once: true });
+  else pageViewed();
+
   const demo = doc.getElementById('demo');
   const used = new Set();
   function firstUse(action) {

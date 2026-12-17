@@ -10,6 +10,8 @@ test('traffic sources are fixed labels even with a sensitive URL', () => {
     ['https://jsonlviewer.app/secret', '', 'internal'],
     ['https://notproducthunt.com/secret', '', 'other'],
     ['https://producthunt.com.evil.example', '', 'other'],
+    ['', '?ref=producthunt', 'product_hunt'],
+    ['', '?ref=producthunt&utm_source=producthunt', 'product_hunt'],
     ['', '?ref=producthunt&private=value', 'product_hunt'],
     ['', '?utm_source=ProductHunt', 'product_hunt'],
     ['invalid', '?ref=other', 'direct_or_unknown'],
@@ -28,7 +30,25 @@ test('each store link has the right placement across both builds', () => {
   }
 });
 
-test('store clicks are distinct from demo intent and deduplicated feature use', () => {
+test('a passive visit counts once even on a page without the demo', () => {
+  const doc = { getElementById: () => null, addEventListener() {} };
+  const events = [];
+  observeActions(doc, (event, props) => events.push([event, props]));
+  assert.deepEqual(events, [['website.page_viewed', {}]]);
+});
+
+test('prerendering alone does not count as a page view', () => {
+  const doc = Object.assign(new EventTarget(), { getElementById: () => null, prerendering: true });
+  const events = [];
+  observeActions(doc, event => events.push(event));
+  assert.deepEqual(events, []);
+  doc.prerendering = false;
+  doc.dispatchEvent(new Event('prerenderingchange'));
+  doc.dispatchEvent(new Event('prerenderingchange'));
+  assert.deepEqual(events, ['website.page_viewed']);
+});
+
+test('store clicks are distinct from page views, demo intent and deduplicated feature use', () => {
   const handlers = () => ({ addEventListener(name, fn) { this[name] = fn; } });
   const doc = handlers(), demo = handlers(), search = handlers(), level = handlers(), hint = handlers();
   doc.getElementById = () => demo;
@@ -38,7 +58,7 @@ test('store clicks are distinct from demo intent and deduplicated feature use', 
   const click = (store, href, button = 0) => doc[button ? 'auxclick' : 'click']({
     type: button ? 'auxclick' : 'click', button, target: { closest: () => ({ dataset: { store }, getAttribute: () => href }) },
   });
-  assert.equal(events.length, 0);
+  assert.deepEqual(events, [['website.page_viewed', {}]]);
   click(undefined, '#demo');
   click('hero');
   click('private', 'secret');
@@ -57,6 +77,7 @@ test('store clicks are distinct from demo intent and deduplicated feature use', 
   for (const state of ['true', 'false', 'false']) demo.click({ target: { closest: () => ({ getAttribute: () => state }) } });
   click('footer', '', 1);
   assert.deepEqual(events, [
+    ['website.page_viewed', {}],
     ['website.demo_clicked', {}],
     ['website.app_store_clicked', { placement: 'hero', demo_used: false }],
     ...['search', 'filter', 'example', 'expand_row', 'switch_file'].map(action => ['website.demo_used', { action }]),
