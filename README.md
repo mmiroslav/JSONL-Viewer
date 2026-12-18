@@ -65,8 +65,17 @@ For a production release, supply the two variables in `.env.example` to the Clou
 | `website.demo_clicked` | The visitor follows Try the demo | No additional properties |
 | `website.demo_used` | First use of each action per page | `action` (search, example, filter, switch_file, expand_row) |
 
-All events have `environment=website`, a fixed page label and a broad source (product_hunt, internal, other, direct_or_unknown). Product Hunt attribution uses its referrer hostname or a recognized `ref` or `utm_source` marker. Only Product Hunt and this site's own referring domains can appear in the native referrer field. Other external traffic is grouped under `source=other`. A recognized Product Hunt marker without a Product Hunt referrer sets `$utm_source=product_hunt`. The current page address is reconstructed from the six known paths or /404, with no search string or fragment. Only `$pageview_id` groups actions within a document. Use this field or `demo_used` for demo-to-store reports. For actual installs use App Store Connect.
+All events carry `environment=website`, a fixed page label and a source for the current page load. For home page referrals, filter `$pageview` to `page=home` and break down by `source`.
 
-For Product Hunt landing page views, filter `$pageview` to `source=product_hunt` and `page=home`. Historical views remain under `website.page_viewed` and do not populate native Web Analytics. For a trend spanning the change use both event names. Each build sends only one of them. These counts include reloads. Following a fragment link such as `#demo` on the same page does not create another page view.
+| Directory | Listing tag | Referrer domain (including subdomains) | PostHog `source` |
+| --- | --- | --- | --- |
+| Product Hunt | `?ref=producthunt` | `producthunt.com` | `product_hunt` |
+| NextGen Tools | `?ref=nxgntools` | `nxgntools.com` | `nextgen_tools` |
+
+Recognized `ref` tags take precedence over `utm_source` tags, then the referring host. Only the two directory domains and `jsonlviewer.app` can appear in `$referring_domain`. A tag without a matching referrer sets `$utm_source` to the fixed source label. Remaining visits use `internal`, `other` or `direct_or_unknown`. Earlier unclassified referrals cannot be separated retrospectively.
+
+The current page address is reconstructed from six known paths or /404, with no search string or fragment. Use `$pageview_id` or `demo_used` for same-page demo-to-store reports. For actual installs use App Store Connect.
+
+Historical views remain under `website.page_viewed` and do not populate native Web Analytics. For a trend spanning the change use both event names. Each build sends only one of them. These counts include reloads. Following a fragment link such as `#demo` on the same page does not create another page view.
 
 The [cookieless](https://posthog.com/docs/privacy/data-collection#cookieless-tracking) Capture API requests mirror the web SDK's `always` mode with the reserved `$posthog_cookieless` distinct ID and `$cookieless_mode=true`. PostHog assigns visitor and session IDs at ingestion. The daily visitor estimate uses the IP address, user agent, date and host. It cannot reliably identify returning visitors across days. The client skips PostHog for Do Not Track and Global Privacy Control, disables person processing and location enrichment, and omits credentials and the HTTP referrer. No general autocapture, web vitals or replay scripts run. Interpret bounce rates accordingly. Update the privacy notice if these practices change.

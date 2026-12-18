@@ -14,6 +14,20 @@ test('traffic sources are fixed labels even with a sensitive URL', () => {
     ['', '?ref=producthunt&utm_source=producthunt', 'product_hunt'],
     ['', '?ref=producthunt&private=value', 'product_hunt'],
     ['', '?utm_source=ProductHunt', 'product_hunt'],
+    ['', '?ref=nxgntools', 'nextgen_tools'],
+    ['', '?utm_source=NxGnTools', 'nextgen_tools'],
+    ['', '?ref=nxgntools.com', 'nextgen_tools'],
+    ['', '?utm_source=nextgen_tools', 'nextgen_tools'],
+    ['https://nxgntools.com/tools/jsonl-viewer', '', 'nextgen_tools'],
+    ['https://www.nxgntools.com/tools/jsonl-viewer?private', '', 'nextgen_tools'],
+    ['https://dir.nxgntools.com/', '?ref=unrecognized', 'nextgen_tools'],
+    ['https://notnxgntools.com/', '', 'other'],
+    ['https://nxgntools.com.evil.example/', '', 'other'],
+    ['https://nxgntools.com@evil.example/', '', 'other'],
+    ['', '?ref=nxgntools.com.evil.example', 'direct_or_unknown'],
+    ['https://producthunt.com/', '?ref=nxgntools&utm_source=producthunt', 'nextgen_tools'],
+    ['https://nxgntools.com/', '?ref=producthunt&utm_source=nxgntools', 'product_hunt'],
+    ['', '?ref=unrecognized&utm_source=nxgntools', 'nextgen_tools'],
     ['invalid', '?ref=other', 'direct_or_unknown'],
   ]) assert.equal(trafficSource(url, query), expected);
 });
@@ -154,6 +168,42 @@ test('capture uses the server cookieless marker and only normalized website fiel
   assert.equal(requests[1].properties.placement, 'header');
   assert.equal(requests[2].properties.$prev_pageview_id, id);
   assert.ok(requests[2].properties.$prev_pageview_duration >= 0);
+});
+
+test('NextGen retains one source across page, demo, store and exit without forwarding URLs', () => {
+  for (const [referrer, query, domain, utm] of [
+    ['', '?ref=nxgntools', undefined, 'nextgen_tools'],
+    ['https://external.example/SECRET', '?utm_source=NxGnTools', undefined, 'nextgen_tools'],
+    ['https://www.nxgntools.com/tools/SECRET', '', 'nxgntools.com', undefined],
+    ['https://nxgntools.com/tools/SECRET', '?ref=nxgntools', 'nxgntools.com', undefined],
+  ]) {
+    const { win, requests } = browser('/' + (query || '?ignored=SECRET') + '&private=SECRET#SECRET');
+    win.document.referrer = referrer;
+    const control = new EventTarget();
+    control.value = 'SECRET';
+    const demo = Object.assign(new EventTarget(), { querySelector: () => control });
+    win.document.getElementById = () => demo;
+    installAnalytics(token, host, win);
+    for (const store of [undefined, 'hero']) {
+      const click = Object.assign(new Event('click'), { button: 0 });
+      const link = { dataset: { store }, getAttribute: () => '#demo' };
+      Object.defineProperty(click, 'target', { value: { closest: () => link } });
+      win.document.dispatchEvent(click);
+      if (!store) control.dispatchEvent(new Event('input'));
+    }
+    win.dispatchEvent(new Event('pagehide'));
+    assert.deepEqual(requests.map(r => r.event), [
+      '$pageview', 'website.demo_clicked', 'website.demo_used', 'website.app_store_clicked', '$pageleave',
+    ]);
+    for (const { properties: p, opts } of requests) {
+      assert.equal(p.source, 'nextgen_tools');
+      assert.equal(p.$referring_domain, domain);
+      assert.equal(p.$utm_source, utm);
+      assert.equal(p.$current_url, 'https://jsonlviewer.app/');
+      assert.equal(p.$cookieless_mode, true);
+      assert.doesNotMatch(opts.body, /SECRET|external\.example|ref=|www\.nxgntools|\/tools\//);
+    }
+  }
 });
 
 test('only known paths and referring domains can appear in web properties', () => {

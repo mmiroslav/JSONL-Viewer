@@ -2,17 +2,26 @@
 const site = 'https://jsonlviewer.app';
 const storePositions = ['header', 'hero', 'footer', 'changelog'];
 const pages = ['features', 'guides', 'changelog', 'support', 'privacy'];
+const directories = [
+  { source: 'product_hunt', domain: 'producthunt.com', tags: ['producthunt'] },
+  { source: 'nextgen_tools', domain: 'nxgntools.com', tags: ['nxgntools', 'nxgn_tools', 'nextgentools'] },
+];
 
 export function trafficSource(referrer, search) {
   const params = new URLSearchParams(search);
-  if (['ref', 'utm_source'].some(key => /^(producthunt|product_hunt|producthunt\.com)$/i.test(params.get(key) || ''))) {
-    return 'product_hunt';
+  // Prefer a recognized listing tag, then a campaign tag, then the actual referrer.
+  for (const key of ['ref', 'utm_source']) {
+    const tag = params.get(key)?.toLowerCase();
+    if (!tag) continue;
+    const match = directories.find(d => d.source === tag || d.domain === tag || d.tags.includes(tag));
+    if (match) return match.source;
   }
   if (!referrer) return 'direct_or_unknown';
   try {
     const { hostname } = new URL(referrer);
     if (hostname === 'jsonlviewer.app') return 'internal';
-    return /(^|\.)producthunt\.com$/.test(hostname) ? 'product_hunt' : 'other';
+    const match = directories.find(d => hostname === d.domain || hostname.endsWith('.' + d.domain));
+    return match?.source ?? 'other';
   } catch {
     return 'direct_or_unknown';
   }
@@ -87,9 +96,11 @@ export function installAnalytics(token, host, win = window) {
     $pageview_id: pageviewId,
     $host: 'jsonlviewer.app', $pathname: pathname, $current_url: site + pathname,
   };
-  if (referrer === 'product_hunt') common.$referring_domain = 'producthunt.com';
+  const referringSite = directories.find(d => d.source === referrer);
+  if (referringSite) common.$referring_domain = referringSite.domain;
   if (referrer === 'internal') common.$referring_domain = 'jsonlviewer.app';
-  if (source === 'product_hunt' && referrer !== 'product_hunt') common.$utm_source = 'product_hunt';
+  // Only a recognized tag can override the referrer. Never copy a raw query value.
+  if (source !== referrer) common.$utm_source = source;
 
   async function capture(event, fields) {
     try {
