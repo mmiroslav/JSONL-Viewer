@@ -46,6 +46,14 @@ test('traffic sources are fixed labels even with a sensitive URL', () => {
     ['', '?ref=fileinfo.com.example.org', 'direct_or_unknown'],
     ['https://fileinfo.com/', '?ref=producthunt', 'product_hunt'],
     ['', '?ref=FileInfo&utm_source=hn', 'fileinfo'],
+    ['', '?ref=saasearch.io', 'saasearch'],
+    ['https://saasearch.io/product/jsonlviewer', '?ref=saasearch.io', 'saasearch'],
+    ['', '?ref=SaaSearch.io&utm_source=hn', 'saasearch'],
+    ['https://saasearch.io/', '?ref=fileinfo', 'fileinfo'],
+    ['https://notsaasearch.io/', '', 'other'],
+    ['https://saasearch.io.example.org/', '', 'other'],
+    ['https://saasearch.io@other.example/', '', 'other'],
+    ['', '?ref=saasearch.io.example.org', 'direct_or_unknown'],
     ['invalid', '?ref=other', 'direct_or_unknown'],
   ]) assert.equal(trafficSource(url, query), expected);
 });
@@ -261,6 +269,15 @@ test('FileInfo attribution covers demo, store and exit events and optional tags'
     ['', '?ref=fileinfo', undefined, 'fileinfo'],
     ['', '?utm_source=FileInfo.com', undefined, 'fileinfo'],
     ['https://fileinfo.com/', '?ref=fileinfo', 'fileinfo.com', undefined],
+  ]);
+});
+
+test('SaaSearch attribution survives a missing referrer or tag across all events', () => {
+  verifyReferral('saasearch', [
+    ['', '?ref=saasearch.io', undefined, 'saasearch'],
+    ['https://saasearch.io/product/jsonlviewer', '?ref=saasearch.io', 'saasearch.io', undefined],
+    ['https://www.saasearch.io/product/SECRET', '', 'saasearch.io', undefined],
+    ['https://external.example/SECRET', '?utm_source=SaaSearch.io', undefined, 'saasearch'],
   ]);
 });
 

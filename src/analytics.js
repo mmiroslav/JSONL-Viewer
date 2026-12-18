@@ -7,6 +7,7 @@ const directories = [
   { source: 'nextgen_tools', domain: 'nxgntools.com', tags: ['nxgntools', 'nxgn_tools', 'nextgentools'] },
   { source: 'hacker_news', domain: 'news.ycombinator.com', tags: ['hackernews', 'hn', 'hacker-news'] },
   { source: 'fileinfo', domain: 'fileinfo.com', tags: ['file_info', 'file-info'] },
+  { source: 'saasearch', domain: 'saasearch.io', tags: [] },
 ];
 
 export function trafficSource(referrer, search) {

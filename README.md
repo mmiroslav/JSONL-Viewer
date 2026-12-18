@@ -73,6 +73,9 @@ All events carry `environment=website`, a fixed page label and a source for the 
 | NextGen Tools | `?ref=nxgntools` | `nxgntools.com` | `nextgen_tools` |
 | Hacker News | `?ref=hackernews` | `news.ycombinator.com` | `hacker_news` |
 | FileInfo | Untagged homepage, optional `?ref=fileinfo` | `fileinfo.com` | `fileinfo` |
+| SaaSearch | `?ref=saasearch.io` | `saasearch.io` | `saasearch` |
+
+The [SaaSearch listing](https://saasearch.io/product/jsonlviewer) uses `?ref=saasearch.io`. The tag identifies the source even when the browser omits the referrer.
 
 FileInfo’s [JSONL](https://fileinfo.com/extension/jsonl) and [NDJSON](https://fileinfo.com/extension/ndjson) Mac listings both link to `https://jsonlviewer.app/`. The browser must pass the referring host for an untagged visit to count as FileInfo. If it suppresses the referrer, the visit stays `direct_or_unknown`. We group both pages under one source and discard the referring path.
 
