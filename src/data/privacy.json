@@ -1,25 +1,41 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "sections": [
     {
       "title": "Your files",
       "text": "Miroslav Milivojevic develops JSONL Viewer for Mac. You choose the files and folders it may read. The app processes log contents locally, never edits the originals, and does not upload them. You can read and search logs offline without creating an account."
     },
     {
-      "title": "Workspace and search data",
-      "text": "JSONL Viewer saves paths, macOS access bookmarks, search and filter settings, column choices, and other workspace preferences locally. The local search cache can contain log text and decoded values. The app periodically prunes older cache entries. Removing a file from the sidebar does not necessarily remove all saved preferences or cached data. Contact support for help clearing local data."
+      "title": "Your privacy settings",
+      "text": "If your version has privacy controls, open JSONL Viewer → Settings… (Command–Comma) on your Mac. Share Usage Analytics and Share Crash Reports are both on by default. You can turn either or both off at any time. The app remembers your choices, and you can use all viewing and search features with both off. Earlier versions may send usage data or crash reports without offering these switches."
     },
     {
-      "title": "Diagnostics",
-      "text": "Versions with Sentry enabled send crash reports, selected performance traces, a startup event, and basic usage counts to help diagnose issues. These can include app and system information. Sentry may derive approximate location from the connection."
+      "title": "Share Usage Analytics",
+      "text": "When this is on, PostHog helps us understand which features people use and where to improve the app. Product interactions include opening files, running searches and applying filters. Other usage data includes time spent in the app and ranges for file sizes, line counts and search result counts. PostHog can estimate your approximate region (coarse location) from your network connection. Session replay is off."
     },
     {
-      "title": "Usage analytics",
-      "text": "Versions with PostHog enabled report feature use, such as opening a file or applying a filter. Events can include a randomly generated installation identifier, time spent in the app, file size ranges, and result counts. PostHog can estimate location from the network connection. These events help identify features to improve. Session replay is disabled."
+      "title": "Share Crash Reports",
+      "text": "When this is on, Sentry receives crash data, such as stack traces, to help us find and fix problems. Reports can include the app version, macOS version and other diagnostic data. Sentry may also estimate your region from the network connection. When both switches are on, Sentry also receives performance data from a sample of app launches, a startup event and counts of file opens, searches and filters."
+    },
+    {
+      "title": "Data linked to you",
+      "text": "A device ID can link reports from the same installation or device even without a name or account. PostHog uses a random installation ID for analytics. Sentry may include an app-specific device identifier to help diagnose faults. We disclose identifiers, coarse location, usage data and diagnostics as linked to you on the App Store."
+    },
+    {
+      "title": "Tracking",
+      "text": "We do not use this data to track you across other companies’ apps or websites for targeted advertising or ad measurement. We do not share it with data brokers."
     },
     {
       "title": "What stays on your Mac",
       "text": "The app excludes log contents, file names and paths, JSON keys, clipboard contents, and search terms from usage analytics. Your workspace preferences and search index stay on your device."
+    },
+    {
+      "title": "Workspace and search data",
+      "text": "JSONL Viewer saves paths, macOS access bookmarks, search and filter settings, column choices, and other workspace preferences locally. The local search cache can contain log text and decoded values. The app periodically prunes older cache entries. Removing a file from the sidebar does not necessarily remove all saved preferences or cached data. Contact support for help clearing local data."
+    },
+    {
+      "title": "Retention and deletion",
+      "text": "Turning a switch off applies to future sharing. A transfer already in progress may finish. Turning sharing off does not erase reports already received. PostHog and Sentry retain reports according to the retention settings for each service. To ask about retention or request deletion, email support@jsonlviewer.app. Please include the app version and approximate dates, without sending log files. Because the app has no accounts, we may be unable to identify your records from an email address alone."
     },
     {
       "title": "Support and feedback",
@@ -38,7 +54,7 @@
       "text": "PostHog receives your IP address and your browser’s user agent, which describes the browser and operating system. It combines them with the site name and date to create a temporary code (a hash) that changes daily. This lets us estimate visitors and group page views into visits. PostHog removes the IP address and user agent before storing these events. We do not use location enrichment, visitor profiles, cookies, browser storage or session recordings for these measurements. We skip PostHog entirely when your browser sends Do Not Track or Global Privacy Control."
     },
     {
-      "title": "Your choices",
+      "title": "Local files and support requests",
       "text": "You can remove file references in the sidebar and quit the app to stop monitoring files. You can ask us to delete your support correspondence. We cannot remotely access or delete files stored solely on your Mac."
     }
   ]
