@@ -28,6 +28,16 @@ test('traffic sources are fixed labels even with a sensitive URL', () => {
     ['https://producthunt.com/', '?ref=nxgntools&utm_source=producthunt', 'nextgen_tools'],
     ['https://nxgntools.com/', '?ref=producthunt&utm_source=nxgntools', 'product_hunt'],
     ['', '?ref=unrecognized&utm_source=nxgntools', 'nextgen_tools'],
+    ['', '?ref=hn', 'hacker_news'],
+    ['', '?utm_source=Hacker_News', 'hacker_news'],
+    ['', '?ref=news.ycombinator.com', 'hacker_news'],
+    ['https://news.ycombinator.com/item?id=123', '', 'hacker_news'],
+    ['https://www.ycombinator.com/', '', 'other'],
+    ['https://notnews.ycombinator.com/', '', 'other'],
+    ['https://news.ycombinator.com.example.org/', '', 'other'],
+    ['', '?ref=hackernews.example', 'direct_or_unknown'],
+    ['https://news.ycombinator.com/', '?ref=producthunt', 'product_hunt'],
+    ['', '?ref=nxgntools&utm_source=hn', 'nextgen_tools'],
     ['invalid', '?ref=other', 'direct_or_unknown'],
   ]) assert.equal(trafficSource(url, query), expected);
 });
@@ -170,13 +180,8 @@ test('capture uses the server cookieless marker and only normalized website fiel
   assert.ok(requests[2].properties.$prev_pageview_duration >= 0);
 });
 
-test('NextGen retains one source across page, demo, store and exit without forwarding URLs', () => {
-  for (const [referrer, query, domain, utm] of [
-    ['', '?ref=nxgntools', undefined, 'nextgen_tools'],
-    ['https://external.example/SECRET', '?utm_source=NxGnTools', undefined, 'nextgen_tools'],
-    ['https://www.nxgntools.com/tools/SECRET', '', 'nxgntools.com', undefined],
-    ['https://nxgntools.com/tools/SECRET', '?ref=nxgntools', 'nxgntools.com', undefined],
-  ]) {
+function verifyReferral(source, cases) {
+  for (const [referrer, query, domain, utm] of cases) {
     const { win, requests } = browser('/' + (query || '?ignored=SECRET') + '&private=SECRET#SECRET');
     win.document.referrer = referrer;
     const control = new EventTarget();
@@ -196,7 +201,7 @@ test('NextGen retains one source across page, demo, store and exit without forwa
       '$pageview', 'website.demo_clicked', 'website.demo_used', 'website.app_store_clicked', '$pageleave',
     ]);
     for (const { properties: p, opts } of requests) {
-      assert.equal(p.source, 'nextgen_tools');
+      assert.equal(p.source, source);
       assert.equal(p.$referring_domain, domain);
       assert.equal(p.$utm_source, utm);
       assert.equal(p.$current_url, 'https://jsonlviewer.app/');
@@ -204,6 +209,24 @@ test('NextGen retains one source across page, demo, store and exit without forwa
       assert.doesNotMatch(opts.body, /SECRET|external\.example|ref=|www\.nxgntools|\/tools\//);
     }
   }
+}
+
+test('NextGen retains one source across page, demo, store and exit without forwarding URLs', () => {
+  verifyReferral('nextgen_tools', [
+    ['', '?ref=nxgntools', undefined, 'nextgen_tools'],
+    ['https://external.example/SECRET', '?utm_source=NxGnTools', undefined, 'nextgen_tools'],
+    ['https://www.nxgntools.com/tools/SECRET', '', 'nxgntools.com', undefined],
+    ['https://nxgntools.com/tools/SECRET', '?ref=nxgntools', 'nxgntools.com', undefined],
+  ]);
+});
+
+test('Hacker News recognizes the tag and host without forwarding thread IDs or private queries', () => {
+  verifyReferral('hacker_news', [
+    ['', '?ref=hackernews', undefined, 'hacker_news'],
+    ['https://external.example/SECRET', '?utm_source=HN', undefined, 'hacker_news'],
+    ['https://news.ycombinator.com/item?id=SECRET', '', 'news.ycombinator.com', undefined],
+    ['https://news.ycombinator.com/show', '?ref=hackernews', 'news.ycombinator.com', undefined],
+  ]);
 });
 
 test('only known paths and referring domains can appear in web properties', () => {

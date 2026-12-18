@@ -5,6 +5,7 @@ const pages = ['features', 'guides', 'changelog', 'support', 'privacy'];
 const directories = [
   { source: 'product_hunt', domain: 'producthunt.com', tags: ['producthunt'] },
   { source: 'nextgen_tools', domain: 'nxgntools.com', tags: ['nxgntools', 'nxgn_tools', 'nextgentools'] },
+  { source: 'hacker_news', domain: 'news.ycombinator.com', tags: ['hackernews', 'hn', 'hacker-news'] },
 ];
 
 export function trafficSource(referrer, search) {

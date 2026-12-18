@@ -71,8 +71,9 @@ All events carry `environment=website`, a fixed page label and a source for the 
 | --- | --- | --- | --- |
 | Product Hunt | `?ref=producthunt` | `producthunt.com` | `product_hunt` |
 | NextGen Tools | `?ref=nxgntools` | `nxgntools.com` | `nextgen_tools` |
+| Hacker News | `?ref=hackernews` | `news.ycombinator.com` | `hacker_news` |
 
-Recognized `ref` tags take precedence over `utm_source` tags, then the referring host. Only the two directory domains and `jsonlviewer.app` can appear in `$referring_domain`. A tag without a matching referrer sets `$utm_source` to the fixed source label. Remaining visits use `internal`, `other` or `direct_or_unknown`. Earlier unclassified referrals cannot be separated retrospectively.
+Recognized `ref` tags take precedence over `utm_source` tags, then the referring host. Only the domains above and `jsonlviewer.app` can appear in `$referring_domain`. A tag without a matching referrer sets `$utm_source` to the fixed source label. Remaining visits use `internal`, `other` or `direct_or_unknown`. Earlier unclassified referrals cannot be separated retrospectively.
 
 The current page address is reconstructed from six known paths or /404, with no search string or fragment. Use `$pageview_id` or `demo_used` for same-page demo-to-store reports. For actual installs use App Store Connect.
 
