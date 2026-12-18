@@ -38,6 +38,14 @@ test('traffic sources are fixed labels even with a sensitive URL', () => {
     ['', '?ref=hackernews.example', 'direct_or_unknown'],
     ['https://news.ycombinator.com/', '?ref=producthunt', 'product_hunt'],
     ['', '?ref=nxgntools&utm_source=hn', 'nextgen_tools'],
+    ['https://fileinfo.com/', '', 'fileinfo'],
+    ['https://www.fileinfo.com/extension/jsonl', '', 'fileinfo'],
+    ['https://notfileinfo.com/', '', 'other'],
+    ['https://fileinfo.com.example.org/', '', 'other'],
+    ['https://fileinfo.com@other.example/', '', 'other'],
+    ['', '?ref=fileinfo.com.example.org', 'direct_or_unknown'],
+    ['https://fileinfo.com/', '?ref=producthunt', 'product_hunt'],
+    ['', '?ref=FileInfo&utm_source=hn', 'fileinfo'],
     ['invalid', '?ref=other', 'direct_or_unknown'],
   ]) assert.equal(trafficSource(url, query), expected);
 });
@@ -226,6 +234,33 @@ test('Hacker News recognizes the tag and host without forwarding thread IDs or p
     ['https://external.example/SECRET', '?utm_source=HN', undefined, 'hacker_news'],
     ['https://news.ycombinator.com/item?id=SECRET', '', 'news.ycombinator.com', undefined],
     ['https://news.ycombinator.com/show', '?ref=hackernews', 'news.ycombinator.com', undefined],
+  ]);
+});
+
+test('both FileInfo Mac links use the plain homepage and share one referring domain', () => {
+  for (const referrer of ['https://fileinfo.com/', 'https://fileinfo.com/extension/jsonl',
+    'https://fileinfo.com/extension/ndjson', '']) {
+    const { win, requests } = browser('/');
+    win.document.referrer = referrer;
+    installAnalytics(token, host, win);
+    assert.equal(requests.length, 1);
+    const { event, properties: p, opts } = requests[0];
+    assert.equal(event, '$pageview');
+    assert.equal(p.source, referrer ? 'fileinfo' : 'direct_or_unknown');
+    assert.equal(p.$referring_domain, referrer ? 'fileinfo.com' : undefined);
+    assert.equal(p.$utm_source, undefined);
+    assert.equal(p.$current_url, 'https://jsonlviewer.app/');
+    assert.doesNotMatch(opts.body, /\/extension\/|https:\/\/fileinfo\.com/);
+  }
+});
+
+test('FileInfo attribution covers demo, store and exit events and optional tags', () => {
+  verifyReferral('fileinfo', [
+    ['https://fileinfo.com/', '', 'fileinfo.com', undefined],
+    ['https://www.fileinfo.com/extension/ndjson?private=SECRET', '', 'fileinfo.com', undefined],
+    ['', '?ref=fileinfo', undefined, 'fileinfo'],
+    ['', '?utm_source=FileInfo.com', undefined, 'fileinfo'],
+    ['https://fileinfo.com/', '?ref=fileinfo', 'fileinfo.com', undefined],
   ]);
 });
 

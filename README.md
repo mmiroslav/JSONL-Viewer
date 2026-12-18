@@ -72,6 +72,9 @@ All events carry `environment=website`, a fixed page label and a source for the 
 | Product Hunt | `?ref=producthunt` | `producthunt.com` | `product_hunt` |
 | NextGen Tools | `?ref=nxgntools` | `nxgntools.com` | `nextgen_tools` |
 | Hacker News | `?ref=hackernews` | `news.ycombinator.com` | `hacker_news` |
+| FileInfo | Untagged homepage, optional `?ref=fileinfo` | `fileinfo.com` | `fileinfo` |
+
+FileInfo’s [JSONL](https://fileinfo.com/extension/jsonl) and [NDJSON](https://fileinfo.com/extension/ndjson) Mac listings both link to `https://jsonlviewer.app/`. The browser must pass the referring host for an untagged visit to count as FileInfo. If it suppresses the referrer, the visit stays `direct_or_unknown`. We group both pages under one source and discard the referring path.
 
 Recognized `ref` tags take precedence over `utm_source` tags, then the referring host. Only the domains above and `jsonlviewer.app` can appear in `$referring_domain`. A tag without a matching referrer sets `$utm_source` to the fixed source label. Remaining visits use `internal`, `other` or `direct_or_unknown`. Earlier unclassified referrals cannot be separated retrospectively.
 
