@@ -281,6 +281,47 @@ test('SaaSearch attribution survives a missing referrer or tag across all events
   ]);
 });
 
+test('Dockyard and toolgrep identify untagged visits by the referring site', () => {
+  verifyReferral('dockyard', [
+    ['https://favtray.com/mac-apps/app/jsonl-viewer', '', 'favtray.com', undefined],
+    ['https://www.favtray.com/SECRET', '?ref=unknown', 'favtray.com', undefined],
+    ['', '?ref=dockyard', undefined, 'dockyard'],
+    ['', '?ref=favtray.com', undefined, 'dockyard'],
+    ['', '?utm_source=FavTray', undefined, 'dockyard'],
+  ]);
+  verifyReferral('toolgrep', [
+    ['https://toolgrep.com/p/jsonl-viewer', '', 'toolgrep.com', undefined],
+    ['https://www.toolgrep.com/SECRET', '?utm_source=toolgrep', 'toolgrep.com', undefined],
+    ['', '?ref=toolgrep.com', undefined, 'toolgrep'],
+    ['', '?ref=toolgrep', undefined, 'toolgrep'],
+  ]);
+});
+
+test('Mac App Directory recognizes both homepage links and keeps tags separate from referrers', () => {
+  const query = '?ref=macapp.directory&utm_source=macapp.directory&utm_medium=referral';
+  verifyReferral('mac_app_directory', [
+    ['https://macapp.directory/apps/jsonl-viewer', query, 'macapp.directory', undefined],
+    ['', query, undefined, 'mac_app_directory'],
+    ['https://macapp.directory/', '', 'macapp.directory', undefined],
+    ['https://www.macapp.directory/SECRET', '', 'macapp.directory', undefined],
+    ['', '?utm_source=MacApp.Directory', undefined, 'mac_app_directory'],
+    ['', '?ref=MacAppDirectory', undefined, 'mac_app_directory'],
+    ['', '?ref=mac-app-directory', undefined, 'mac_app_directory'],
+    ['https://toolgrep.com/', '?ref=macapp.directory&utm_source=dockyard', 'toolgrep.com', 'mac_app_directory'],
+  ]);
+});
+
+test('directory lookalikes and unrecognized tags cannot claim a referral', () => {
+  for (const domain of ['favtray.com', 'toolgrep.com', 'macapp.directory']) {
+    assert.equal(trafficSource('https://not' + domain + '/', ''), 'other');
+    assert.equal(trafficSource('https://' + domain + '.example/', ''), 'other');
+    assert.equal(trafficSource('https://' + domain + '@other.example/', ''), 'other');
+    assert.equal(trafficSource('', '?ref=' + domain + '.example'), 'direct_or_unknown');
+  }
+  assert.equal(trafficSource('https://dockyard.com/', ''), 'other');
+  assert.equal(trafficSource('https://favtray.com/', '?ref=saasearch.io'), 'saasearch');
+});
+
 test('only known paths and referring domains can appear in web properties', () => {
   const ids = new Set();
   for (const [path, expected] of [['/', '/'], ['/features', '/features'], ['/privacy/', '/privacy'],

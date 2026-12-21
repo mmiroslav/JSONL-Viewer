@@ -74,6 +74,13 @@ All events carry `environment=website`, a fixed page label and a source for the 
 | Hacker News | `?ref=hackernews` | `news.ycombinator.com` | `hacker_news` |
 | FileInfo | Untagged homepage, optional `?ref=fileinfo` | `fileinfo.com` | `fileinfo` |
 | SaaSearch | `?ref=saasearch.io` | `saasearch.io` | `saasearch` |
+| Dockyard by FavTray | Untagged homepage, optional `?ref=dockyard` | `favtray.com` | `dockyard` |
+| toolgrep | Untagged homepage, optional `?ref=toolgrep` | `toolgrep.com` | `toolgrep` |
+| Mac App Directory | `?ref=macapp.directory` or untagged homepage | `macapp.directory` | `mac_app_directory` |
+
+[Dockyard](https://favtray.com/mac-apps/app/jsonl-viewer) and [toolgrep](https://toolgrep.com/p/jsonl-viewer) rely on the referring host. Dockyard shares the FavTray domain, so this label covers all website referrals from FavTray. Clicks straight from a directory to the App Store bypass this website.
+
+[Mac App Directory](https://macapp.directory/apps/jsonl-viewer) uses both a plain link and a link with `ref=macapp.directory&utm_source=macapp.directory&utm_medium=referral`. Either recognized tag works without a referrer. Both links share one source.
 
 The [SaaSearch listing](https://saasearch.io/product/jsonlviewer) uses `?ref=saasearch.io`. The tag identifies the source even when the browser omits the referrer.
 

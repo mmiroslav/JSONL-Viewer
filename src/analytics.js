@@ -8,6 +8,9 @@ const directories = [
   { source: 'hacker_news', domain: 'news.ycombinator.com', tags: ['hackernews', 'hn', 'hacker-news'] },
   { source: 'fileinfo', domain: 'fileinfo.com', tags: ['file_info', 'file-info'] },
   { source: 'saasearch', domain: 'saasearch.io', tags: [] },
+  { source: 'dockyard', domain: 'favtray.com', tags: ['favtray'] },
+  { source: 'toolgrep', domain: 'toolgrep.com', tags: [] },
+  { source: 'mac_app_directory', domain: 'macapp.directory', tags: ['macappdirectory', 'mac-app-directory'] },
 ];
 
 export function trafficSource(referrer, search) {
