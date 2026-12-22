@@ -51,6 +51,7 @@
 .status {min-height:37px; border-top:1px solid #45464c; background:#292a2f; color:#c4c6ce; justify-content:space-between; padding:0 10px 0 16px; font-size:12px}
 .reset {gap:6px; padding:6px 8px; border-radius:6px}
 .demo-hint {flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:20px; text-align:center; font-size:14px; line-height:1.55; color:#495d78}
+.demo-hint span {font-weight:620; color:#203e65}
 .demo-hint button {font-size:14px; font-weight:550; padding:6px 11px; color:var(--blue); border:1px solid #bed3f5; background:#f0f7ff; border-radius:6px}
 @media (max-width:1080px) {
   #demo {width:93%}
@@ -95,6 +96,6 @@
 .demo-caption a {color:var(--blue); font-weight:560}
 .demo-caption a:hover {text-decoration:underline}
 @media (max-width:500px) {
-  .demo-hint span {width:100%; font-weight:600}
+  .demo-hint span {width:100%}
   .demo-hint button {font-size:13px; padding:8px}
 }

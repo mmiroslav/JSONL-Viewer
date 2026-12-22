@@ -15,10 +15,13 @@ const exportCommand = `/usr/bin/log show --style ndjson --last 5m \\
   </section>
   <section id="append">
     <h2>Append a successful retry</h2>
-    <p>In a plain-text editor, add this as the third line of the same file and save. The download already ends with a newline. Leave no blank line between records.</p>
+    <p>Keep JSONL Viewer open. In a plain-text editor, add this as the third line of the same file and save. The download already ends with a newline. Leave no blank line between records.</p>
     <pre><code>{retry}</code></pre>
-    <p>If you prefer Terminal, open the folder containing the download, check the filename and run this command once instead.</p>
-    <pre><code>{`printf '%s\\n' '${retry}' >> checkout.ndjson`}</code></pre>
+    <details class="terminal">
+      <summary>Optional · Append the retry in Terminal</summary>
+      <p>Skip this if you already saved the retry. Otherwise, open the folder containing the download in Terminal, check the filename and run this command once.</p>
+      <pre><code>{`printf '%s\\n' '${retry}' >> checkout.ndjson`}</code></pre>
+    </details>
     <p>Look for three matches. The new row appears even though the file is short enough to fit without scrolling.</p>
     <table>
       <caption>Expected matches for qa-17</caption>
@@ -38,11 +41,13 @@ const exportCommand = `/usr/bin/log show --style ndjson --last 5m \\
       <p>With the search active, use <strong>Edit → Copy Matching Lines</strong>. The app copies raw lines in file order, up to 5 MiB. Check the full text for sensitive values before sharing any excerpt.</p>
     </section>
     <section id="mac-logs">
-      <h2>Export a Mac log as NDJSON</h2>
-      <p>For a snapshot of a test app’s recent activity, replace the fictional subsystem with your own. In Terminal use a folder where the output filename is unused. The export can include sensitive metadata.</p>
-      <pre><code>{exportCommand}</code></pre>
-      <p>Use <code>--style ndjson</code> for one dictionary per line. The final <code>finished</code> record marks the end of the export. The <code>json</code> style produces an array. JSONL Viewer cannot open a <code>.logarchive</code> directly.</p>
-      <p>For an export with matching events, open <strong>Fields</strong> (⌥⌘I). Set <strong>Main message</strong> to <code>eventMessage</code> and <strong>Log level</strong> to <code>messageType</code>, then choose <strong>Save for This File</strong>. Error is recognized. Keep All Levels selected to include values such as Default and Fault.</p>
+      <details class="terminal">
+        <summary>Optional · Export a Mac log as NDJSON in Terminal</summary>
+        <p>For a snapshot of a test app’s recent activity, replace the fictional subsystem with your own. In Terminal use a folder where the output filename is unused. The export can include sensitive metadata.</p>
+        <pre><code>{exportCommand}</code></pre>
+        <p>Use <code>--style ndjson</code> for one dictionary per line. The final <code>finished</code> record marks the end of the export. The <code>json</code> style produces an array. JSONL Viewer cannot open a <code>.logarchive</code> directly.</p>
+        <p>For an export with matching events, open <strong>Fields</strong> (⌥⌘I). Set <strong>Main message</strong> to <code>eventMessage</code> and <strong>Log level</strong> to <code>messageType</code>, then choose <strong>Save for This File</strong>. Error is recognized. Keep All Levels selected to include values such as Default and Fault.</p>
+      </details>
     </section>
   </Fragment>
 </WorkedGuide>

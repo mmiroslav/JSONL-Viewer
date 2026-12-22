@@ -7,7 +7,8 @@ import site from '../data/site.json';
 import { entries } from '../data/releases.json';
 const current = entries.toSorted((a, b) => b.date.localeCompare(a.date))[0];
 ---
-<Layout home title="JSONL Viewer for Mac · Open JSON Lines and NDJSON files" description="Open JSONL and NDJSON files on Mac for free. Search nested fields, keep original line numbers and follow growing logs offline. Requires macOS 14 or later.">
+<Layout home title="JSONL Viewer for Mac · Search JSONL and NDJSON without Terminal"
+  description="Open local logs from Finder, search nested fields and follow matching lines in a free, read-only Mac app. No scripts or uploads required.">
   <div class="stage">
     <div class="hero wrap">
       <a class="release" href="/changelog"><span>v{current.version}</span> What’s new <Icon name="next" size={13} /></a>
@@ -15,7 +16,7 @@ const current = entries.toSorted((a, b) => b.date.localeCompare(a.date))[0];
       <p>{site.intro}</p>
       <div class="actions">
         <a class="button primary" data-store="hero" href={site.download}><Icon name="download" size={20}/> Download for Mac</a>
-        <a class="button secondary" href="#demo">Try the demo <Icon name="down" size={16}/></a>
+        <a class="button secondary" href="#demo">Try a sample log <Icon name="down" size={16}/></a>
       </div>
       <small>{site.requirement} <span>·</span> No account required <span>·</span> <a href="/privacy">Your files stay on your Mac</a></small>
     </div>
@@ -24,10 +25,28 @@ const current = entries.toSorted((a, b) => b.date.localeCompare(a.date))[0];
       <Demo />
     </div>
   </div>
-  <section class="summary wrap">
-    <div><Icon name="columns" size={27}/><h2>Choose your columns</h2><p>Bring a nested value into the table and save a different layout for each file.</p><a href="/features">Explore features <Icon name="arrow" size={16}/></a></div>
-    <div><Icon name="pulse" size={27}/><h2>Follow a live log</h2><p>Keep new matches in view. Scroll back to inspect an error while the log keeps updating.</p><a href="/guides/follow-ndjson-log-mac">Try a growing log <Icon name="arrow" size={16}/></a></div>
-    <div><Icon name="lock" size={27}/><h2>Keep logs on your Mac</h2><p>Read files offline. In version 1.4, usage analytics and crash reports are on by default. You can turn each off separately.</p><a href="/privacy">Read the privacy policy <Icon name="arrow" size={16}/></a></div>
+  <section id="tasks" class="tasks wrap" aria-labelledby="tasks-title">
+    <div class="task-title">
+      <p class="eyebrow">In the Mac app</p>
+      <h2 id="tasks-title">A Mac GUI for everyday log checks</h2>
+      <p>Use the Mac app’s graphical interface to search, compare fields and follow new entries.</p>
+    </div>
+    <div class="task">
+      <div><h3>Find a request ID</h3><span>Text search · <code>grep</code></span></div>
+      <p>Press <strong>⌘F</strong> and type the ID. Search includes hidden fields, and each match keeps its original line number.</p>
+      <a href="/guides#hidden-error">Try a hidden field <Icon name="arrow" size={16}/></a>
+    </div>
+    <div class="task">
+      <div><h3>Compare nested values</h3><span>Field inspection · <code>jq</code></span></div>
+      <p>Press <strong>Space</strong> to expand a row. Right-click a nested field, choose <strong>Show as Column</strong> and sort by its value.</p>
+      <a href="/guides/inspect-codex-jsonl">Find a failed command <Icon name="arrow" size={16}/></a>
+    </div>
+    <div class="task">
+      <div><h3>Follow a growing log</h3><span>Live updates · <code>tail -f</code></span></div>
+      <p>Search for a request or select a log level. Turn on <strong>Auto-scroll</strong> to follow new matches. Scroll up to pause.</p>
+      <a href="/guides/follow-ndjson-log-mac">Watch a retry succeed <Icon name="arrow" size={16}/></a>
+    </div>
+    <aside><strong>What stays on your Mac?</strong> The app reads your files locally and leaves them unchanged. Usage analytics and crash reports are on by default. You can turn each off in Settings. <a href="/privacy">Privacy details →</a></aside>
   </section>
   <p class="maker wrap">{site.product} is a free developer tool for Mac by {site.developer}.</p>
 </Layout>

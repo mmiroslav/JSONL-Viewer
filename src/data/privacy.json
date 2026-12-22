@@ -47,7 +47,7 @@
     },
     {
       "title": "What we measure on jsonlviewer.app",
-      "text": "We use PostHog to count page views, estimate time on each page and see how people find the site, including visits from directories, search engines and AI assistants. We match known referring sites and campaign tags to a short list of labels. We omit unrecognized tag values and referring domains. We count a view when a page opens, even without a click. We also count clicks on App Store links and Try the demo, and which demo features people use. A random ID groups these actions for one page load. We send a standard address for each known page. Unknown paths are grouped under /404. We leave out query strings, URL fragments, full referring addresses, demo search terms and log contents."
+      "text": "We use PostHog to count page views, estimate time on each page and see how people find the site, including visits from directories, search engines and AI assistants. We match known referring sites and campaign tags to a short list of labels. We omit unrecognized tag values and referring domains. We count a view when a page opens, even without a click. We also count clicks on App Store links and Try a sample log, and which demo features people use. A random ID groups these actions for one page load. We send a standard address for each known page. Unknown paths are grouped under /404. We leave out query strings, URL fragments, full referring addresses, demo search terms and log contents."
     },
     {
       "title": "How we count visits without cookies",

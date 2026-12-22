@@ -2,14 +2,14 @@
 export const guides = [
   {
     path: '/guides/follow-ndjson-log-mac', name: 'follow_ndjson',
-    title: 'Follow a growing NDJSON log on Mac',
+    title: 'Follow a growing NDJSON log on Mac without Terminal',
     description: 'Track one checkout request as the log grows. Start with a 503 on line 2, append a retry and watch the same request return 200 on line 3.',
     sample: 'checkout.ndjson', feature: 'follow',
   },
   {
     path: '/guides/inspect-codex-jsonl', name: 'inspect_codex',
     title: 'Find a failed command in a Codex JSONL trace',
-    description: 'Find the two events for the same command. In this example, npm test starts on line 1 and exits with code 1 on line 2.',
+    description: 'Open a saved Codex JSONL trace on your Mac without writing a parser. In this example, npm test starts on line 1 and exits with code 1 on line 2.',
     sample: 'codex.jsonl', feature: 'inspect',
   },
 ];

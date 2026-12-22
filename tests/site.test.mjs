@@ -229,3 +229,38 @@ test('The three examples reproduce the stated lines and nested values', () => {
   ]);
   assert.equal(trace[2].item.type, 'agent_message');
 });
+
+test('Homepage presents the Mac GUI and matches its search and sharing metadata', () => {
+  const title = 'JSONL Viewer for Mac · Search JSONL and NDJSON without Terminal';
+  const description = 'Open local logs from Finder, search nested fields and follow matching lines in a free, read-only Mac app. No scripts or uploads required.';
+  for (const prefix of ['dist/', '']) {
+    const html = read(prefix + 'index.html');
+    assert.ok(html.includes('<title>' + title + '</title>'));
+    assert.ok(html.includes('name="description" content="' + description + '"'));
+    assert.ok(html.includes('property="og:title" content="' + title + '"'));
+    assert.ok(html.includes('property="og:description" content="' + description + '"'));
+    assert.match(html, /<h1>Search JSONL logs <em>without Terminal<\/em><\/h1>/);
+    assert.match(html, /href="#demo">Try a sample log/);
+    assert.match(read(prefix + 'privacy.html'), /Try a sample log/);
+    const tasks = html.match(/<section id="tasks".*?<\/section>/s)[0];
+    for (const tool of ['grep', 'jq', 'tail -f']) assert.ok(tasks.includes('<code>' + tool + '</code>'));
+    assert.match(tasks, /guides(?:\.html)?#hidden-error/);
+    for (const guide of guides) assert.ok(tasks.includes(guide.path));
+  }
+});
+
+test('Finder and plain-text steps stay visible while command-line instructions are optional', () => {
+  const follow = read('dist/guides/follow-ndjson-log-mac.html');
+  const codex = read('dist/guides/inspect-codex-jsonl.html');
+  const visible = html => html.replace(/<details\b[^>]*>.*?<\/details>/gs, '');
+  for (const html of [follow, codex]) {
+    assert.match(visible(html), /Finder.*Open With → JSONL Viewer/s);
+    assert.doesNotMatch(html, /<details\b[^>]*\bopen\b/);
+    assert.doesNotMatch(visible(html), /printf |\/usr\/bin\/log show|codex exec --json/);
+  }
+  assert.match(visible(follow), /plain-text editor.*Retry succeeded.*<td>200<\/td>/s);
+  assert.match(visible(codex), /command_execution.*<td>failed<\/td><td>1<\/td>.*mask secrets/s);
+  assert.match(follow, /printf .*checkout\.ndjson/);
+  assert.match(follow, /id="mac-logs".*\/usr\/bin\/log show/s);
+  assert.match(codex, /codex exec --json/);
+});

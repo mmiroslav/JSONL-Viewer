@@ -5,7 +5,8 @@ import ScreenshotPreview from '../components/ScreenshotPreview.astro';
 import site from '../data/site.json';
 import { guides } from '../routes.js';
 ---
-<Article wide title="Search, sort and follow JSONL logs on Mac" label="Features" description="Trace a failed payment, compare response times and follow new NDJSON records. These screenshots show fictional checkout logs in JSONL Viewer 1.4.">
+<Article wide title="Search, sort and follow JSONL logs on Mac" label="Features" description="Search all fields, including hidden ones. Filter by log level. To compare a nested value across records, show it as a column and sort it.">
+  <p class="example-note">These screenshots show fictional checkout logs in JSONL Viewer 1.4.</p>
   {site.features.map((feature, i) => <section id={feature.id} class="feature">
     <div>
       <h2>{feature.title}</h2><p>{feature.text}</p>

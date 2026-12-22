@@ -2,7 +2,7 @@
 
 [JSONL Viewer](https://jsonlviewer.app/) is a free, native Mac app for reading JSON Lines (`.jsonl`, `.jsonlines`) and NDJSON (`.ndjson`) files. Open a file from Finder, search nested fields and follow new entries as they arrive.
 
-**[Download on the Mac App Store](https://apps.apple.com/app/id6825844945)** · [Try the demo](https://jsonlviewer.app/#demo) · [Guides](https://jsonlviewer.app/guides) · [Support](https://jsonlviewer.app/support) · [What’s new](https://jsonlviewer.app/changelog)
+**[Download on the Mac App Store](https://apps.apple.com/app/id6825844945)** · [Try a sample log](https://jsonlviewer.app/#demo) · [Guides](https://jsonlviewer.app/guides) · [Support](https://jsonlviewer.app/support) · [What’s new](https://jsonlviewer.app/changelog)
 
 Requires macOS 14 or later. No account needed.
 
@@ -94,7 +94,7 @@ For a production release, supply the two variables in `.env.example` to the Clou
 | `$pageview` | Once per document load, including a reload. Prerendered pages count only on activation. | Common properties only |
 | `$pageleave` | First pagehide after activation, if the browser reports it | Previous page ID, normalized path and elapsed seconds |
 | `website.app_store_clicked` | Each App Store link click | `placement` (header, hero, footer, changelog, guide), `demo_used` on this page |
-| `website.demo_clicked` | The visitor follows Try the demo | No additional properties |
+| `website.demo_clicked` | The visitor follows Try a sample log | No additional properties |
 | `website.demo_used` | First use of each action per page | `action` (search, example, filter, switch_file, expand_row) |
 
 All events carry `environment=website`, a fixed page label and a source for the current page load. For home page referrals, filter `$pageview` to `page=home` and break down by `source`.

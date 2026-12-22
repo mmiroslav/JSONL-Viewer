@@ -3,9 +3,9 @@
   "download": "https://apps.apple.com/app/id6825844945",
   "email": "support@jsonlviewer.app",
   "requirement": "macOS 14 or later",
-  "headline": "JSONL Viewer",
-  "platform": "for Mac",
-  "intro": "A free, read-only Mac app for JSON Lines and NDJSON files. Find a request ID in a nested field, inspect the original line and follow new matches as your log grows.",
+  "headline": "Search JSONL logs",
+  "platform": "without Terminal",
+  "intro": "Open JSON Lines and NDJSON files from Finder. Search nested fields and follow new matches in JSONL Viewer, a free, read-only Mac app.",
   "features": [
     {
       "id": "browse",

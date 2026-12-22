@@ -22,9 +22,9 @@ const samples = [
 ---
 <section id="demo" aria-label="Interactive sample log viewer">
   <div class="demo-hint">
-    <span>Sample log</span>
+    <span>Why did the sync fail?</span>
+    <button data-example="service_unavailable">Find the hidden error</button>
     <button data-example="503">Search for 503</button>
-    <button data-example="service_unavailable">Find a hidden error code</button>
   </div>
   <div class="window">
     <aside aria-label="Sample files">
@@ -70,7 +70,7 @@ const samples = [
       </div>
     </div>
   </div>
-  <p class="demo-caption">Expand line 5 of application.jsonl to see why sync failed. <a href="/guides#hidden-error">Follow the steps on Mac →</a></p>
+  <p class="demo-caption">Line 5 contains the error code. Expand it to check the HTTP status and retry flag. <a href="/guides#hidden-error">Follow the steps on Mac →</a></p>
 </section>
 <script>
   const demo = document.querySelector<HTMLElement>('#demo')!;

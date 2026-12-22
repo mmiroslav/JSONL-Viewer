@@ -5,7 +5,7 @@
       "title": "Open a file from Finder",
       "intro": "JSON Lines and NDJSON store one JSON value per line. Each physical line gets its own row and keeps its original number when you filter or sort.",
       "steps": [
-        "Control-click a .jsonl, .ndjson or .jsonlines file in Finder and choose Open With → JSONL Viewer. You can also drag it into the app, press ⌘O to add files or ⇧⌘O to add a folder.",
+        "You can also drag a .jsonl, .ndjson or .jsonlines file into the app, press ⌘O to add files or ⇧⌘O to add a folder.",
         "Select the file in the sidebar. For practice, choose Help → Open Sample Logs. Under Debug logs, try application.jsonl or open Workers → sync-worker.ndjson.",
         "Select a row and press Space. Compare All fields, highlighted JSON and Raw line. Raw line shows the source text before formatting."
       ]

@@ -17,7 +17,7 @@ svg {flex:none; vertical-align:middle}
 .skip {position:fixed; z-index:20; left:16px; top:-100px; padding:12px; background:white}
 .skip:focus {top:15px}
 .wrap {width:min(1136px,90%); margin-inline:auto}
-.top,.brand,nav,.button,.release,.actions,footer,footer a,.summary a,.menu {display:flex; align-items:center}
+.top,.brand,nav,.button,.release,.actions,footer,footer a,.menu {display:flex; align-items:center}
 .top {min-height:84px; justify-content:space-between; position:relative; z-index:3; gap:20px}
 .brand {gap:10px; font-size:21px; font-weight:690; letter-spacing:-.05em}
 .brand img {display:block; width:42px}
@@ -34,26 +34,41 @@ nav a:hover, nav a[aria-current],footer a:hover {color:var(--blue)}
 .home {background:linear-gradient(180deg,#fcfdff,#fff 185px)}
 .stage {isolation:isolate; overflow:clip; padding-bottom:40px; position:relative}
 .stage:before {content:""; position:absolute; inset:0 0 12%; z-index:-2; background:radial-gradient(ellipse 75% 46% at 92% 70%,#e0ddff 0%,transparent 93%),radial-gradient(ellipse 90% 47% at 11% 70%,#c9e7ff,transparent 93%); mask-image:linear-gradient(black 68%,transparent)}
-.hero {text-align:center; padding-top:clamp(38px, 5vw, 72px)}
-.release {width:fit-content; margin:0 auto 21px; color:#205cb2; gap:7px; padding:4px 10px 4px 4px; background:#fff; font-size:13px; font-weight:560; border:1px solid #d6e5fc; border-radius:30px; box-shadow:0 2px 5px #1659aa08}
+.hero {text-align:center; padding-top:clamp(26px,3vw,48px)}
+.release {width:fit-content; margin:0 auto 18px; color:#205cb2; gap:7px; padding:4px 10px 4px 4px; background:#fff; font-size:13px; font-weight:560; border:1px solid #d6e5fc; border-radius:30px; box-shadow:0 2px 5px #1659aa08}
 .release span {border-radius:16px; background:#e9f2ff; padding:3px 9px; color:#105bcc; font-weight:660; letter-spacing:-.015em}
 .release:hover {border-color:#94bcf3}
-h1 {font-size:clamp(56px,6.4vw,92px); letter-spacing:-.049em; word-spacing:.024em; font-weight:700; line-height:1.07; text-wrap:balance}
-h1 em {white-space:nowrap; font-style:normal; color:var(--blue); background:linear-gradient(110deg,#127bea,#225bdb 70%,#4d53d9); background-clip:text; -webkit-text-fill-color:transparent}
+h1 {letter-spacing:-.049em; word-spacing:.024em; font-weight:700; line-height:1.07; text-wrap:balance}
+.hero h1 {font-size:clamp(39px,5.45vw,78px); line-height:1.04}
+.hero h1 em {display:block; white-space:nowrap; font-style:normal; color:var(--blue); background:linear-gradient(110deg,#127bea,#225bdb 70%,#4d53d9); background-clip:text; -webkit-text-fill-color:transparent}
 .hero p,.intro {color:var(--sub); text-wrap:balance; font-size:clamp(18px,1.52vw,22px); line-height:1.48; letter-spacing:-.019em}
-.hero p {max-width:680px; margin:22px auto 0}
+.hero p {font-size:clamp(17px,1.42vw,21px); max-width:680px; margin:22px auto 0}
 .actions {justify-content:center; gap:14px; margin:30px auto 15px}
 .hero small {color:#576985; font-size:14px; line-height:1.4; letter-spacing:-.01em}
 .hero small span {padding-inline:4px}
-.showcase {position:relative; margin:clamp(40px,4.1vw,62px) auto 0}
+.showcase {position:relative; margin:42px auto 0}
 .waves {position:absolute; height:clamp(325px,34vw,620px); width:100%; top:0; left:0; transform:translateY(-39%); z-index:-1; pointer-events:none}
-.summary {display:grid; grid-template-columns:repeat(3,1fr); gap:6%; padding:56px 1.6% 96px}
-.summary>div>svg {color:var(--blue); margin-bottom:18px}
 h2 {font-size:26px; letter-spacing:-.04em; font-weight:650; line-height:1.2}
-.summary>div {display:flex; flex-direction:column; align-items:flex-start}
-.summary p {color:var(--sub); line-height:1.6; margin:12px 0 14px; letter-spacing:-.01em; flex:1}
-.summary a,.document a:not(.button) {color:var(--blue); gap:7px; font-weight:560}
-.summary a:hover,.document a:not(.button):hover {text-decoration:underline; text-underline-offset:4px}
+.tasks a,.document a:not(.button) {color:var(--blue); gap:7px; font-weight:560}
+.tasks a:hover,.document a:not(.button):hover {text-decoration:underline; text-underline-offset:4px}
+.tasks {padding:42px 0 62px; max-width:1040px}
+.task-title {text-align:center; margin-bottom:34px}
+.task-title h2 {font-size:clamp(29px,3.3vw,44px); text-wrap:balance; margin:8px 0 12px}
+.tasks p:not(.eyebrow),.tasks aside {color:var(--sub); line-height:1.6; text-wrap:pretty}
+.task {border-top:1px solid var(--line); display:grid; grid-template-columns:26% 1fr 23%; gap:3.5%; align-items:center; padding:25px 0}
+.task h3 {margin:0 0 7px; font-size:20px; letter-spacing:-.03em}
+.task span {font-size:14px; color:var(--sub)}
+.task a {display:flex; align-items:center; justify-self:end}
+.tasks a {font-size:15px}
+.tasks strong {color:var(--ink)}
+.tasks code {font-size:.92em; color:#274d83}
+.tasks aside {margin-top:20px; background:#f3f7fd; padding:20px 24px; border-radius:14px; font-size:15px}
+@media (max-width:850px) {
+  .task {grid-template-columns:1fr; gap:12px; padding:20px 0}
+  .task a {justify-self:start}
+  .tasks {padding:28px 0 40px}
+  .task-title {text-align:left}
+}
 footer {gap:25px; padding:30px 0 44px; border-top:1px solid var(--line); font-size:14px; color:#52637d}
 footer span {margin-right:auto}
 footer a {gap:4px}
@@ -61,6 +76,8 @@ footer a {gap:4px}
 .document.wide {max-width:1050px}
 .document h1 {font-size:clamp(43px,5vw,68px); margin:14px 0}
 .document .intro {margin:20px 0 46px; text-wrap:pretty; max-width:650px}
+.document .intro:has(+ .example-note) {margin-bottom:12px}
+.document p.example-note {font-size:15px; margin-bottom:36px}
 .document section {padding:32px 0; border-top:1px solid var(--line)}
 .document section h2 + p,.document section p + p {margin-top:14px}
 .document p:not(.intro,.eyebrow),.document li {color:var(--sub); font-size:17px; line-height:1.68; overflow-wrap:anywhere; text-wrap:pretty}
@@ -85,15 +102,11 @@ footer a {gap:4px}
 .faq p {padding-bottom:26px}
 @media (min-width:761px) and (max-height:800px) {
   .top {min-height:74px}
-  .hero {padding-top:32px}
   .hero p {margin-top:16px}
   .actions {margin:24px auto 12px}
-  .showcase {margin-top:42px}
 }
 @media (max-width:900px) {
   #navigation {gap:20px; margin-right:6px}
-  .summary {gap:4%; padding:40px 0 60px}
-  .summary h2 {font-size:22px}
 }
 @media (max-width:760px) {
   .top {min-height:70px; gap:12px}
@@ -104,9 +117,7 @@ footer a {gap:4px}
   #navigation {display:none; position:absolute; inset:64px 0 auto; padding:8px; border:1px solid var(--line); border-radius:16px; background:white; box-shadow:0 15px 34px #16244e1a; margin:0}
   #navigation.open {display:grid; gap:0}
   #navigation a {padding:14px}
-  .hero {padding-top:38px}
-  .hero h1 {font-size:clamp(44px,11vw,65px)}
-  .hero p {font-size:18px; max-width:510px; margin-top:17px}
+  .hero p {max-width:510px; margin-top:17px}
   .actions {gap:10px; margin:25px 0 14px}
   .actions .button {padding:0 16px; min-height:47px; font-size:15px; gap:7px}
   .hero small {font-size:13px}
@@ -114,18 +125,15 @@ footer a {gap:4px}
   .hero small a {display:block; width:fit-content; margin:4px auto 0}
   .waves {width:165%; left:-32%}
   .stage {padding-bottom:18px}
-  .summary {grid-template-columns:1fr; gap:34px; padding:40px 0 60px}
-  .summary>div>svg {margin-bottom:13px}
-  .summary p {margin:8px 0}
   .document .feature {grid-template-columns:1fr; gap:20px; padding:30px 0}
   footer {flex-wrap:wrap; gap:20px; padding-bottom:30px}
   footer span {width:100%; order:1}
 }
 @media (max-width:500px) {
-  .hero h1 {font-size:clamp(42px,12.25vw,59px)}
-  .hero h1 em {display:block}
-  .hero p {font-size:17px}
-  .actions .button {font-size:14px; padding:0 13px}
+  .hero h1 {font-size:clamp(32px,9vw,45px)}
+  .hero p {font-size:16px}
+  .showcase {margin-top:30px}
+  .actions .button {font-size:13px; padding:0 10px}
   .actions {gap:9px}
 }
 @media (max-width:370px) {
@@ -157,6 +165,11 @@ footer a {gap:4px}
 .walkthrough pre {border-radius:11px; background:#15243f; padding:16px 19px; white-space:pre-wrap; overflow-wrap:anywhere; margin:18px 0}
 .walkthrough pre code {font-size:14px; color:#cde4ff}
 .fixture pre {margin-bottom:0}
+.terminal {background:#f4f7fb; border:1px solid var(--line); border-radius:12px; padding:0 18px}
+.terminal summary {padding:14px 0; color:#29476f; font-weight:600; line-height:1.45}
+.terminal summary:hover {color:var(--blue)}
+.terminal[open] > :last-child {margin-bottom:16px}
+.walkthrough p + .terminal,.walkthrough .terminal + p {margin-top:18px}
 .walkthrough table {border-collapse:collapse; text-align:left; width:100%; margin:22px 0; font-size:16px; font-variant-numeric:tabular-nums}
 .walkthrough caption {font-weight:600; text-align:left; padding-bottom:12px; overflow-wrap:anywhere}
 .walkthrough thead {background:#f1f6ff}

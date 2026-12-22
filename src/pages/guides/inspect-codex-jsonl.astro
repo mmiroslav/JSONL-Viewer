@@ -6,7 +6,7 @@ import WorkedGuide from '../../components/WorkedGuide.astro';
     <h2>Find the two command events</h2>
     <p>The sample contains three simplified events. You can inspect them without an account, a repository or a Codex run. There’s no need to run the command in the trace.</p>
     <ol>
-      <li>Open <code>codex.jsonl</code> with JSONL Viewer on your Mac. Press ⌘F and search for <code>command_execution</code>. Two lines match.</li>
+      <li>In Finder, Control-click the downloaded <code>codex.jsonl</code> and choose <strong>Open With → JSONL Viewer</strong>. Press ⌘F and search for <code>command_execution</code>. Two lines match.</li>
       <li>Expand each row with Space and choose <strong>JSON</strong>. Check <code>item.id</code>. Both events belong to <code>item_7</code> and both name <code>npm test</code>.</li>
       <li>On line 2 choose <strong>All fields</strong>, expand <code>item</code> and right-click <code>status</code>. Choose <strong>Show as Column</strong>. Repeat for <code>exit_code</code>.</li>
     </ol>
@@ -26,7 +26,11 @@ import WorkedGuide from '../../components/WorkedGuide.astro';
   </section>
   <section slot="more" id="own-trace">
     <h2>Inspect your own trace locally</h2>
-    <p><a href="https://learn.chatgpt.com/docs/non-interactive-mode">Codex non-interactive mode</a> can emit a stream of JSON Lines with <code>codex exec --json</code>. For an existing export, inspect the <a href="https://github.com/openai/codex/blob/main/sdk/typescript/src/items.ts">command event fields</a> and search for the specific item ID to separate repeated runs of the same command.</p>
+    <p>Open your saved file from Finder and search for the specific item ID to separate repeated runs of the same command. Other trace formats may use different fields.</p>
     <p>JSONL Viewer displays raw events. It does not reconstruct sessions, diagnose failures or mask secrets. Command text and captured output may contain credentials, paths or private code. Keep real traces private and use the fictional sample when sharing steps.</p>
+    <details class="terminal">
+      <summary>Optional · About the Codex command-line format</summary>
+      <p>This sample illustrates the <a href="https://github.com/openai/codex/blob/main/sdk/typescript/src/items.ts">command event fields</a> in the JSON Lines stream emitted by <code>codex exec --json</code>. See <a href="https://learn.chatgpt.com/docs/non-interactive-mode">Codex non-interactive mode</a> for details.</p>
+    </details>
   </section>
 </WorkedGuide>

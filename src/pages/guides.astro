@@ -3,7 +3,7 @@ import Article from '../components/Article.astro';
 import { guides as sections } from '../data/guides.json';
 import { guides } from '../routes.js';
 ---
-<Article title="How to open JSONL and NDJSON files on a Mac" label="Guides" description="Open a local file from Finder, find a hidden error in the sample logs and follow matching records as new lines arrive.">
+<Article title="How to open JSONL and NDJSON files on a Mac" label="Guides" description="Control-click a JSONL or NDJSON file in Finder and choose Open With → JSONL Viewer. Press Space to inspect a record. You can follow every step below without opening Terminal.">
   <nav class="contents" aria-label="On this page">
     {sections.map(item => <a href={'#' + item.id}>{item.title}</a>)}
     <a href="#examples">Try the worked guides</a>
