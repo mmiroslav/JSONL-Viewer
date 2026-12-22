@@ -77,6 +77,18 @@ All events carry `environment=website`, a fixed page label and a source for the 
 | Dockyard by FavTray | Untagged homepage, optional `?ref=dockyard` | `favtray.com` | `dockyard` |
 | toolgrep | Untagged homepage, optional `?ref=toolgrep` | `toolgrep.com` | `toolgrep` |
 | Mac App Directory | `?ref=macapp.directory` or untagged homepage | `macapp.directory` | `mac_app_directory` |
+| Ignlab Launch | Optional `?ref=ignlab` | `launch.ignlab.net` | `ignlab` |
+| AppRater | Optional `?ref=apprater` | `apprater.net` | `apprater` |
+| DevElif | Untagged homepage, supports `?ref=develif` | `develif.com` | `develif` |
+| CurlShip | `?ref=curlship` | `curlship.com` | `curlship` |
+| Unloc | `?utm_source=unloc` | `unloc.tools` | `unloc` |
+| LaunchFree | Optional `?ref=launchfree` | `launchfree.io` | `launchfree` |
+| TechLogHub | `?ref=techloghub` or `?utm_source=techloghub` | `techloghub.com` | `techloghub` |
+| SpotMy | `?utm_source=spotmy.app` | `spotmy.app` | `spotmy` |
+
+These are supported attribution rules. A directory can be on the list before it publishes the app. Each source label and domain works as either `ref` or `utm_source`. Ignlab is limited to the Launch site and its subdomains.
+
+[CurlShip](https://curlship.com/l/18727) supplies its tag on both website links. [DevElif](https://develif.com/s/jsonl-viewer) currently uses plain links with `rel="noopener noreferrer"`. Those clicks arrive as `direct_or_unknown` unless the directory adds a tag or passes a referrer. A redirect can have the same limitation.
 
 [Dockyard](https://favtray.com/mac-apps/app/jsonl-viewer) and [toolgrep](https://toolgrep.com/p/jsonl-viewer) rely on the referring host. Dockyard shares the FavTray domain, so this label covers all website referrals from FavTray. Clicks straight from a directory to the App Store bypass this website.
 

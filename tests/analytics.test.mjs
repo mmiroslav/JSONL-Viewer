@@ -311,14 +311,52 @@ test('Mac App Directory recognizes both homepage links and keeps tags separate f
   ]);
 });
 
+const listingSources = [
+  ['ignlab', 'launch.ignlab.net'],
+  ['apprater', 'apprater.net'],
+  ['develif', 'develif.com'],
+  ['curlship', 'curlship.com'],
+  ['unloc', 'unloc.tools'],
+  ['launchfree', 'launchfree.io'],
+  ['techloghub', 'techloghub.com'],
+  ['spotmy', 'spotmy.app'],
+];
+
+for (const [source, domain] of listingSources) {
+  test(source + ' referrals retain the same label across page, demo, store and exit', () => {
+    verifyReferral(source, [
+      ['https://' + domain + '/SECRET', '', domain, undefined],
+      ['https://www.' + domain + '/SECRET', '?ref=unknown', domain, undefined],
+      ['', '?ref=' + source, undefined, source],
+      ['', '?utm_source=' + domain.toUpperCase(), undefined, source],
+    ]);
+  });
+}
+
+test('directory tags work with a matching, missing or different referring host', () => {
+  verifyReferral('curlship', [
+    ['https://curlship.com/l/18727', '?ref=curlship', 'curlship.com', undefined],
+    ['https://develif.com/', '?ref=curlship&utm_source=spotmy.app', 'develif.com', 'curlship'],
+  ]);
+  verifyReferral('techloghub', [
+    ['', '?ref=techloghub&utm_source=techloghub&utm_content=SECRET', undefined, 'techloghub'],
+  ]);
+  verifyReferral('unloc', [['', '?utm_source=unloc&utm_medium=directory', undefined, 'unloc']]);
+  // An untagged link with rel=noreferrer (currently DevElif) carries no source signal.
+  verifyReferral('direct_or_unknown', [['', '', undefined, undefined]]);
+});
+
 test('directory lookalikes and unrecognized tags cannot claim a referral', () => {
-  for (const domain of ['favtray.com', 'toolgrep.com', 'macapp.directory']) {
+  const domains = listingSources.map(([, domain]) => domain);
+  for (const domain of ['favtray.com', 'toolgrep.com', 'macapp.directory', ...domains]) {
     assert.equal(trafficSource('https://not' + domain + '/', ''), 'other');
     assert.equal(trafficSource('https://' + domain + '.example/', ''), 'other');
     assert.equal(trafficSource('https://' + domain + '@other.example/', ''), 'other');
     assert.equal(trafficSource('', '?ref=' + domain + '.example'), 'direct_or_unknown');
   }
   assert.equal(trafficSource('https://dockyard.com/', ''), 'other');
+  assert.equal(trafficSource('https://ignlab.net/', ''), 'other');
+  assert.equal(trafficSource('https://other.ignlab.net/', ''), 'other');
   assert.equal(trafficSource('https://favtray.com/', '?ref=saasearch.io'), 'saasearch');
 });
 

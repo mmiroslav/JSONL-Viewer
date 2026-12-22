@@ -11,6 +11,14 @@ const directories = [
   { source: 'dockyard', domain: 'favtray.com', tags: ['favtray'] },
   { source: 'toolgrep', domain: 'toolgrep.com', tags: [] },
   { source: 'mac_app_directory', domain: 'macapp.directory', tags: ['macappdirectory', 'mac-app-directory'] },
+  { source: 'ignlab', domain: 'launch.ignlab.net', tags: [] },
+  { source: 'apprater', domain: 'apprater.net', tags: [] },
+  { source: 'develif', domain: 'develif.com', tags: [] },
+  { source: 'curlship', domain: 'curlship.com', tags: [] },
+  { source: 'unloc', domain: 'unloc.tools', tags: [] },
+  { source: 'launchfree', domain: 'launchfree.io', tags: [] },
+  { source: 'techloghub', domain: 'techloghub.com', tags: [] },
+  { source: 'spotmy', domain: 'spotmy.app', tags: [] },
 ];
 
 export function trafficSource(referrer, search) {
