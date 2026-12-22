@@ -21,7 +21,7 @@ svg {flex:none; vertical-align:middle}
 .top {min-height:84px; justify-content:space-between; position:relative; z-index:3; gap:20px}
 .brand {gap:10px; font-size:21px; font-weight:690; letter-spacing:-.05em}
 .brand img {display:block; width:42px}
-nav {gap:36px; margin-left:auto; margin-right:22px; font-size:15px; font-weight:520; color:#354565}
+#navigation {gap:36px; margin-left:auto; margin-right:22px; font-size:15px; font-weight:520; color:#354565}
 nav a:hover, nav a[aria-current],footer a:hover {color:var(--blue)}
 .menu {display:none}
 .button {justify-content:center; width:fit-content; gap:9px; font-weight:600; font-size:16px; letter-spacing:-.016em; padding:0 23px; min-height:51px; border-radius:14px; transition:transform .18s, box-shadow .18s, background-color .18s}
@@ -71,11 +71,11 @@ footer a {gap:4px}
 .document li::marker {color:var(--blue); font-weight:600}
 .document .feature {display:grid; align-items:center; grid-template-columns:34% 1fr; gap:6%; padding:50px 0}
 .feature h2 {font-size:clamp(28px,2.4vw,36px)}
-.feature .screenshot {min-width:0; cursor:zoom-in; border-radius:12px}
-.feature .screenshot img {width:100%; height:auto; display:block; filter:drop-shadow(0 10px 15px #13274724)}
+.screenshot {min-width:0; cursor:zoom-in; border-radius:12px}
+.screenshot img {width:100%; height:auto; display:block; filter:drop-shadow(0 10px 15px #13274724)}
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  .feature .screenshot {transition:transform .2s ease}
-  .feature .screenshot:hover {transform:translateY(-3px)}
+  .screenshot {transition:transform .2s ease}
+  .screenshot:hover {transform:translateY(-3px)}
 }
 .faq details {border-top:1px solid var(--line)}
 .faq summary {padding:24px 0; display:flex; justify-content:space-between; gap:14px; font-size:19px; line-height:1.35; font-weight:600; letter-spacing:-.02em}
@@ -91,7 +91,7 @@ footer a {gap:4px}
   .showcase {margin-top:42px}
 }
 @media (max-width:900px) {
-  nav {gap:20px; margin-right:6px}
+  #navigation {gap:20px; margin-right:6px}
   .summary {gap:4%; padding:40px 0 60px}
   .summary h2 {font-size:22px}
 }
@@ -101,15 +101,17 @@ footer a {gap:4px}
   .brand img {width:35px; height:auto}
   .button.small {margin-left:auto; min-height:35px; font-size:13px; padding-inline:12px}
   .menu {display:flex; justify-content:center; width:31px; min-height:42px}
-  nav {display:none; position:absolute; inset:64px 0 auto; padding:8px; border:1px solid var(--line); border-radius:16px; background:white; box-shadow:0 15px 34px #16244e1a; margin:0}
-  nav.open {display:grid; gap:0}
-  nav a {padding:14px}
+  #navigation {display:none; position:absolute; inset:64px 0 auto; padding:8px; border:1px solid var(--line); border-radius:16px; background:white; box-shadow:0 15px 34px #16244e1a; margin:0}
+  #navigation.open {display:grid; gap:0}
+  #navigation a {padding:14px}
   .hero {padding-top:38px}
   .hero h1 {font-size:clamp(44px,11vw,65px)}
   .hero p {font-size:18px; max-width:510px; margin-top:17px}
   .actions {gap:10px; margin:25px 0 14px}
   .actions .button {padding:0 16px; min-height:47px; font-size:15px; gap:7px}
   .hero small {font-size:13px}
+  .hero small span:last-of-type {display:none}
+  .hero small a {display:block; width:fit-content; margin:4px auto 0}
   .waves {width:165%; left:-32%}
   .stage {padding-bottom:18px}
   .summary {grid-template-columns:1fr; gap:34px; padding:40px 0 60px}
@@ -132,3 +134,41 @@ footer a {gap:4px}
   .actions .button {padding-inline:10px}
 }
 @media (prefers-reduced-motion:reduce) {html {scroll-behavior:auto} .button {transition:none}}
+
+.hero small a,.demo-caption a {text-decoration:underline; text-underline-offset:3px}
+.maker {text-align:center; font-size:15px; color:var(--sub); margin-bottom:40px; text-wrap:balance}
+.reading {flex-wrap:wrap; gap:14px 32px; border-top:1px solid var(--line); padding-block:24px; font-size:15px}
+.reading a {color:var(--blue)}
+.reading a:hover {text-decoration:underline; text-underline-offset:4px}
+.document strong {color:var(--ink)}
+.contents {align-items:start; flex-direction:column; gap:12px; margin:0 0 42px; padding-left:20px; border-left:3px solid #afcdfa}
+.document ol + p {margin-top:20px}
+.walkthrough {padding-top:clamp(28px,4vw,62px)}
+.crumbs {font-size:14px; color:var(--sub); gap:8px; flex-wrap:wrap; margin-bottom:26px}
+.walkthrough h1 {font-size:clamp(38px,4.4vw,58px)}
+.walkthrough .intro {margin-bottom:14px}
+.walkthrough p.byline {font-size:14px; margin-bottom:28px; text-wrap:balance}
+.fixture {padding:18px 22px; background:#f1f6ff; border-radius:14px; margin-bottom:32px}
+.fixture div {display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px 16px}
+.fixture span,.fixture summary {color:var(--sub); font-size:14px}
+.fixture summary {margin-top:14px; width:fit-content}
+.fixture summary:hover {color:var(--blue)}
+.walkthrough code {font: .91em/1.5 ui-monospace,Menlo,monospace; color:#204e90}
+.walkthrough pre {border-radius:11px; background:#15243f; padding:16px 19px; white-space:pre-wrap; overflow-wrap:anywhere; margin:18px 0}
+.walkthrough pre code {font-size:14px; color:#cde4ff}
+.fixture pre {margin-bottom:0}
+.walkthrough table {border-collapse:collapse; text-align:left; width:100%; margin:22px 0; font-size:16px; font-variant-numeric:tabular-nums}
+.walkthrough caption {font-weight:600; text-align:left; padding-bottom:12px; overflow-wrap:anywhere}
+.walkthrough thead {background:#f1f6ff}
+.walkthrough :is(th,td) {padding:12px; border-bottom:1px solid var(--line); overflow-wrap:anywhere}
+.walkthrough figure {margin:0 0 38px}
+.walkthrough figcaption {font-size:15px; color:var(--sub); line-height:1.55; margin-top:16px; text-wrap:pretty}
+.next-step .button {margin:20px 0}
+@media (max-width:620px) {
+  .walkthrough table {font-size:13px}
+  .walkthrough :is(th,td) {padding:10px 4px}
+  .crumbs {font-size:13px; gap:6px}
+  .crumbs span {width:100%}
+  .fixture {padding:16px}
+  .reading {align-items:start; flex-direction:column; line-height:1.4}
+}

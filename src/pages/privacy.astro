@@ -3,7 +3,7 @@ import Article from '../components/Article.astro';
 import { date, sections } from '../data/privacy.json';
 import site from '../data/site.json';
 ---
-<Article title="Privacy policy" label={site.product} description={'Last updated ' + new Date(date).toLocaleDateString('en-GB', {dateStyle:'long', timeZone:'UTC'})}>
+<Article title="Privacy policy" label={site.product} summary="How JSONL Viewer handles local files, usage analytics, crash reports and cookieless website measurements. Learn how to change your settings." description={'Last updated ' + new Date(date).toLocaleDateString('en-GB', {dateStyle:'long', timeZone:'UTC'})}>
   {sections.map(item => <section><h2>{item.title}</h2><p>{item.text}</p></section>)}
   <section><h2>Contact and service providers</h2>
     <p>For questions or requests, email <a href={'mailto:' + site.email}>{site.email}</a>.</p>

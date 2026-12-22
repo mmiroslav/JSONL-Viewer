@@ -5,12 +5,20 @@
       "answer": "You can open JSON Lines files (.jsonl or .jsonlines) and NDJSON files (.ndjson) on macOS 14 or later. Press ⌘O to add files or ⇧⌘O to add a folder. You can also drag a file from Finder."
     },
     {
+      "question": "Can I edit, repair or validate a JSONL file?",
+      "answer": "JSONL Viewer is read-only. It flags parsing errors so you can inspect the original line. Use an editor to change the file or a separate validator to check a schema."
+    },
+    {
+      "question": "Can I open a JSON array, a gzip archive or a .log file directly?",
+      "answer": "A complete JSON array on one line of a supported file counts as one record. To view each element as a row, export one value per line. Decompress gzip first. For .json or .log files, only rename a copy to .jsonl if the contents are already line-delimited JSON. Export .logarchive data to NDJSON before opening it."
+    },
+    {
       "question": "How do I try it without a log file?",
       "answer": "Choose Help → Open Sample Logs. Search for 503 in application.jsonl or open Workers → sync-worker.ndjson and search for pending. Expand a matching row to inspect the record."
     },
     {
       "question": "Why is a line marked invalid?",
-      "answer": "Each physical line should hold one JSON object. Empty lines within the file, incomplete records, arrays, and scalar values remain visible at their original line numbers. Expand the row and choose Raw line to inspect it."
+      "answer": "A blank line inside the file, malformed JSON or an incomplete record can trigger an error. Expand the row and choose Raw line to inspect it at its original line number."
     },
     {
       "question": "Why is a field missing from the table?",

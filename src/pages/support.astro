@@ -7,6 +7,9 @@ import site from '../data/site.json';
   <div class="faq">{questions.map(({question,answer}) => <details>
     <summary>{question}</summary><p>{answer}</p>
   </details>)}</div>
+  <section><h2>Try a worked example</h2>
+    <p><a href="/guides#missing-fields">Inspect a broken line or find a missing field</a>, or <a href="/guides/follow-ndjson-log-mac#mac-logs">export a Mac log as NDJSON</a>.</p>
+  </section>
   <section><h2>Contact support</h2>
     <p>Write to <a href={'mailto:' + site.email}>{site.email}</a>. Include your macOS version, app version, and steps to reproduce the issue. If a sample helps, use fictional data and remove anything sensitive.</p>
     <p>To suggest a feature, choose <strong>Help → Send Suggestion…</strong> in the app.</p>

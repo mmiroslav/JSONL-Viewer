@@ -22,7 +22,7 @@ import Icon from './Icon.astro';
     </button>
   </div>
   <div class="picture">
-    <img alt="" width="2272" height="1420" draggable="false" />
+    <img alt="" width="2280" height="1280" draggable="false" />
   </div>
 </dialog>
 
@@ -89,7 +89,7 @@ import Icon from './Icon.astro';
   }
   dialog {
     --room: calc(100dvh - 96px);
-    width: min(1500px, 94vw, var(--room) * 1.6);
+    width: min(1500px, 94vw, var(--room) * 1.78125);
     max-width: none;
     max-height: calc(100dvh - 24px);
     margin: auto;
@@ -124,7 +124,7 @@ import Icon from './Icon.astro';
   .enlarged .in, dialog:not(.enlarged) .out {display:none}
   .picture {max-height:var(--room); overflow:auto; overscroll-behavior:contain}
   img {display:block; width:100%; height:auto; cursor:zoom-in}
-  .enlarged img {width:clamp(1136px,180%,2272px); cursor:zoom-out}
+  .enlarged img {width:clamp(1136px,180%,2280px); cursor:zoom-out}
   @media (max-width:620px), (max-height:440px) {
     .controls, .paging:not([hidden]) {gap:3px}
     .controls button {width:38px; height:38px}

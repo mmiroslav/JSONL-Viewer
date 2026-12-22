@@ -1,0 +1,49 @@
+---
+import { readFileSync } from 'node:fs';
+import Layout from './Layout.astro';
+import Icon from './Icon.astro';
+import Screenshot from './Screenshot.astro';
+import ScreenshotPreview from './ScreenshotPreview.astro';
+import site from '../data/site.json';
+import { guides } from '../routes.js';
+const { caption } = Astro.props;
+const guide = guides.find(item => item.path === Astro.url.pathname.replace(/\.html$/, ''))!;
+const feature = site.features.find(item => item.id === guide.feature)!;
+const sample = '/samples/' + guide.sample;
+const records = readFileSync('public' + sample, 'utf8').trimEnd();
+---
+<Layout title={guide.title + ' · JSONL Viewer'} description={guide.description} guide={guide}>
+  <article class="document walkthrough wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">{site.product}</a><Icon name="next" size={13}/>
+      <a href="/guides">Guides</a><Icon name="next" size={13}/>
+      <span aria-current="page">{guide.title}</span>
+    </nav>
+    <h1>{guide.title}</h1>
+    <p class="intro">{guide.description}</p>
+    <p class="byline">By {site.developer} · JSONL Viewer 1.4 · {site.requirement}</p>
+    <div class="fixture">
+      <div>
+        <a href={sample} download={guide.sample}><Icon name="download" size={17}/> Download {guide.sample}</a>
+        <span>Fictional data · {records.split('\n').length} lines</span>
+      </div>
+      <details>
+        <summary>View the file contents</summary>
+        <pre><code>{records}</code></pre>
+      </details>
+    </div>
+    <slot />
+    <figure>
+      <Screenshot feature={feature} inGuide />
+      <figcaption>{caption} <a href={'/features#' + feature.id}>See the feature →</a></figcaption>
+    </figure>
+    <slot name="more" />
+    <section class="next-step">
+      <h2>Try it on your Mac</h2>
+      <p>JSONL Viewer opens files read-only and keeps their contents on your Mac. <a href="/privacy">Review privacy settings</a>.</p>
+      <a data-store="guide" class="button primary" href={site.download}>Get JSONL Viewer for free <Icon name="external"/></a>
+      <a href="/#demo">Try the sample sync log in your browser →</a>
+    </section>
+    <ScreenshotPreview />
+  </article>
+</Layout>

@@ -7,7 +7,7 @@ import site from '../data/site.json';
 import { entries } from '../data/releases.json';
 const current = entries.toSorted((a, b) => b.date.localeCompare(a.date))[0];
 ---
-<Layout home title="JSONL Viewer for Mac · Open JSON Lines and NDJSON files" description={site.intro}>
+<Layout home title="JSONL Viewer for Mac · Open JSON Lines and NDJSON files" description="Open JSONL and NDJSON files on Mac for free. Search nested fields, keep original line numbers and follow growing logs offline. Requires macOS 14 or later.">
   <div class="stage">
     <div class="hero wrap">
       <a class="release" href="/changelog"><span>v{current.version}</span> What’s new <Icon name="next" size={13} /></a>
@@ -17,7 +17,7 @@ const current = entries.toSorted((a, b) => b.date.localeCompare(a.date))[0];
         <a class="button primary" data-store="hero" href={site.download}><Icon name="download" size={20}/> Download for Mac</a>
         <a class="button secondary" href="#demo">Try the demo <Icon name="down" size={16}/></a>
       </div>
-      <small>Free on the Mac App Store <span>·</span> {site.requirement}</small>
+      <small>{site.requirement} <span>·</span> No account required <span>·</span> <a href="/privacy">Your files stay on your Mac</a></small>
     </div>
     <div class="showcase">
       <Lines />
@@ -26,7 +26,8 @@ const current = entries.toSorted((a, b) => b.date.localeCompare(a.date))[0];
   </div>
   <section class="summary wrap">
     <div><Icon name="columns" size={27}/><h2>Choose your columns</h2><p>Bring a nested value into the table and save a different layout for each file.</p><a href="/features">Explore features <Icon name="arrow" size={16}/></a></div>
-    <div><Icon name="pulse" size={27}/><h2>Follow a live log</h2><p>Keep new matches in view. Scroll back to inspect an error while the log keeps updating.</p><a href="/guides">Read the guides <Icon name="arrow" size={16}/></a></div>
-    <div><Icon name="lock" size={27}/><h2>Keep logs on your Mac</h2><p>Read your files offline without an account. The app leaves the original files untouched.</p><a href="/privacy">Read the privacy policy <Icon name="arrow" size={16}/></a></div>
+    <div><Icon name="pulse" size={27}/><h2>Follow a live log</h2><p>Keep new matches in view. Scroll back to inspect an error while the log keeps updating.</p><a href="/guides/follow-ndjson-log-mac">Try a growing log <Icon name="arrow" size={16}/></a></div>
+    <div><Icon name="lock" size={27}/><h2>Keep logs on your Mac</h2><p>Read files offline. In version 1.4, usage analytics and crash reports are on by default. You can turn each off separately.</p><a href="/privacy">Read the privacy policy <Icon name="arrow" size={16}/></a></div>
   </section>
+  <p class="maker wrap">{site.product} is a free developer tool for Mac by {site.developer}.</p>
 </Layout>

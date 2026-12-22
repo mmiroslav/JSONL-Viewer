@@ -2,11 +2,13 @@
 import '../styles/global.css';
 import site from '../data/site.json';
 import Icon from './Icon.astro';
-const { title, description, home = false, missing = false } = Astro.props;
-const nav = [['/features', 'Features'], ['/guides', 'Guides'], ['/changelog', 'What’s new'], ['/support', 'Support']];
+import { guides, routes } from '../routes.js';
+import Discovery from './Discovery.astro';
+const { title, description, home = false, missing = false, guide } = Astro.props;
 const path = Astro.url.pathname.replace(/(index)?\.html$/, '');
 const url = new URL(path, Astro.site);
-const image = new URL(site.features[0].image, Astro.site);
+const preview = guide ? site.features.find(item => item.id === guide.feature)! : site.features[0];
+const image = new URL(preview.image, Astro.site);
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -20,23 +22,30 @@ const image = new URL(site.features[0].image, Astro.site);
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:image" content={image} />
+  <meta property="og:image:alt" content={preview.alt} />
   <meta property="og:url" content={url} />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="/images/icon.png" />
+  {(home || guide) && <Discovery guide={guide} image={image.href} />}
 </head>
 <body class:list={{home}}>
   <a class="skip" href="#content">Skip to content</a>
   <header class="top wrap">
     <a class="brand" href="/"><img src="/images/icon.png" alt="" width="42" height="42" />{site.product}</a>
     <nav id="navigation" aria-label="Main">
-      {nav.map(([href, label]) => <a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+      {routes.filter(route => route.nav).map(route =>
+        <a href={route.path} aria-current={path === route.path ? 'page' : guide && route.name === 'guides' ? 'location' : undefined}>{route.nav}</a>)}
     </nav>
     <a class="button small" data-store="header" href={site.download}>Download <Icon name="external" size={16}/></a>
     <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><Icon name="menu" size={24}/></button>
   </header>
   <main id="content"><slot /></main>
+  <nav class="reading wrap" aria-label="Worked guides">
+    <strong>Worked guides</strong>
+    {guides.map(item => <a href={item.path}>{item.title}</a>)}
+  </nav>
   <footer class="wrap">
-    <span>© {new Date().getFullYear()} Miroslav Milivojevic</span>
+    <span>© {new Date().getFullYear()} {site.developer}</span>
     <a href="/support">Support</a>
     <a href="/privacy">Privacy</a>
     <a data-store="footer" href={site.download}>Mac App Store <Icon name="external" size={14}/></a>

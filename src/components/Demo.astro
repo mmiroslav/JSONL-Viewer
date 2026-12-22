@@ -21,6 +21,11 @@ const samples = [
 }));
 ---
 <section id="demo" aria-label="Interactive sample log viewer">
+  <div class="demo-hint">
+    <span>Sample log</span>
+    <button data-example="503">Search for 503</button>
+    <button data-example="service_unavailable">Find a hidden error code</button>
+  </div>
   <div class="window">
     <aside aria-label="Sample files">
       <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -65,7 +70,7 @@ const samples = [
       </div>
     </div>
   </div>
-  <div class="demo-hint"><Icon name="pointer" size={17}/> <span>Try searching for <button>503</button> or expand a row to inspect its JSON.</span></div>
+  <p class="demo-caption">Expand line 5 of application.jsonl to see why sync failed. <a href="/guides#hidden-error">Follow the steps on Mac →</a></p>
 </section>
 <script>
   const demo = document.querySelector<HTMLElement>('#demo')!;
@@ -104,11 +109,19 @@ const samples = [
   level.addEventListener('change', filter);
   demo.querySelector('.reset')!.addEventListener('click', () => showFile(0));
   empty.querySelector('button')!.addEventListener('click', () => { showFile(selected); search.focus(); });
-  demo.querySelector('.demo-hint button')!.addEventListener('click', () => {
-    showFile(0);
-    search.value = '503';
-    filter();
-    search.focus();
+  demo.querySelectorAll<HTMLButtonElement>('[data-example]').forEach(button => {
+    button.addEventListener('click', () => {
+      showFile(0);
+      search.value = button.dataset.example!;
+      filter();
+      if (search.value === 'service_unavailable') {
+        const match = samples[0].querySelector<HTMLDetailsElement>('details:not([hidden])');
+        if (match) match.open = true;
+      }
+      if (matchMedia('(pointer: fine)').matches) search.focus({ preventScroll: true });
+    });
   });
-  document.querySelector('a[href="#demo"]')?.addEventListener('click', () => search.focus({preventScroll: true}));
+  document.querySelector('a[href="#demo"]')?.addEventListener('click', () => {
+    if (matchMedia('(pointer: fine)').matches) search.focus({preventScroll: true});
+  });
 </script>

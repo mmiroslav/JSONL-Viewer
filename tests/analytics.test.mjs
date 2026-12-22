@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { installAnalytics, observeActions, trafficSource } from '../src/analytics.js';
+import { routes } from '../src/routes.js';
 
 test('traffic sources are fixed labels even with a sensitive URL', () => {
   for (const [url, query, expected] of [
@@ -59,19 +60,20 @@ test('traffic sources are fixed labels even with a sensitive URL', () => {
 });
 
 test('each store link has the right placement across both builds', () => {
-  for (const name of readdirSync('dist').filter(name => name.endsWith('.html'))) {
+  for (const name of readdirSync('dist', { recursive: true }).filter(name => name.endsWith('.html'))) {
     for (const prefix of ['', 'dist/']) {
       const html = readFileSync(prefix + name, 'utf8');
       const placements = [...html.matchAll(/<a\b[^>]*href="https:\/\/apps\.apple\.com\/[^"]*"[^>]*>/g)]
         .map(([link]) => link.match(/data-store="([^"]+)"/)?.[1]);
-      const body = name === 'index.html' ? ['hero'] : name === 'changelog.html' ? ['changelog'] : [];
+      const body = name === 'index.html' ? ['hero'] : name === 'changelog.html' ? ['changelog']
+        : name.startsWith('guides/') ? ['guide'] : [];
       assert.deepEqual(placements, ['header', ...body, 'footer'], prefix + name);
     }
   }
 });
 
 test('the generated mirror stays free of PostHog capture code and shows the policy', () => {
-  for (const name of readdirSync('dist').filter(name => name.endsWith('.html'))) {
+  for (const name of readdirSync('dist', { recursive: true }).filter(name => name.endsWith('.html'))) {
     assert.doesNotMatch(readFileSync(name, 'utf8'), /\$posthog_cookieless|\/i\/v0\/e\/|phc_/);
   }
   const policy = readFileSync('privacy.html', 'utf8');
@@ -100,9 +102,11 @@ test('prerendering alone does not count as a page view', () => {
 
 test('store clicks are distinct from page views, demo intent and deduplicated feature use', () => {
   const handlers = () => ({ addEventListener(name, fn) { this[name] = fn; } });
-  const doc = handlers(), demo = handlers(), search = handlers(), level = handlers(), hint = handlers();
+  const doc = handlers(), demo = handlers(), search = handlers(), level = handlers();
+  const hints = [handlers(), handlers()];
   doc.getElementById = () => demo;
-  demo.querySelector = s => ({ 'input[type="search"]': search, select: level, '.demo-hint button': hint })[s];
+  demo.querySelector = s => ({ 'input[type="search"]': search, select: level })[s];
+  demo.querySelectorAll = s => s === '.demo-hint button' ? hints : [];
   const events = [];
   observeActions(doc, (event, props) => events.push([event, props]));
   const click = (store, href, button = 0) => doc[button ? 'auxclick' : 'click']({
@@ -121,10 +125,16 @@ test('store clicks are distinct from page views, demo intent and deduplicated fe
     level.value = value;
     level.change();
   }
-  hint.click();
-  hint.click();
-  for (const open of [false, true, true]) demo.toggle({ target: { matches: () => open } });
-  for (const state of ['true', 'false', 'false']) demo.click({ target: { closest: () => ({ getAttribute: () => state }) } });
+  hints[1].click();
+  hints[0].click();
+  demo.toggle?.({ target: { matches: () => true } }); // Automatic expansion from the example.
+  assert.ok(!events.some(([, fields]) => fields.action === 'expand_row'));
+  for (const open of [true, false, false]) {
+    demo.click({ target: { closest: s => s === 'details:not([open]) > summary' && !open ? {} : null } });
+  }
+  for (const state of ['true', 'false', 'false']) {
+    demo.click({ target: { closest: s => s === '[data-file]' ? { getAttribute: () => state } : null } });
+  }
   click('footer', '', 1);
   assert.deepEqual(events, [
     ['$pageview', {}],
@@ -202,7 +212,7 @@ function verifyReferral(source, cases) {
     win.document.referrer = referrer;
     const control = new EventTarget();
     control.value = 'SECRET';
-    const demo = Object.assign(new EventTarget(), { querySelector: () => control });
+    const demo = Object.assign(new EventTarget(), { querySelector: () => control, querySelectorAll: () => [control] });
     win.document.getElementById = () => demo;
     installAnalytics(token, host, win);
     for (const store of [undefined, 'hero']) {
@@ -360,14 +370,79 @@ test('directory lookalikes and unrecognized tags cannot claim a referral', () =>
   assert.equal(trafficSource('https://favtray.com/', '?ref=saasearch.io'), 'saasearch');
 });
 
+test('known search and assistant hosts stay bounded across all events', () => {
+  for (const [source, domain] of [
+    ['google', 'google.com'], ['google', 'google.co.uk'], ['google', 'google.at'], ['google', 'google.de'],
+    ['bing', 'bing.com'], ['chatgpt', 'chatgpt.com'], ['chatgpt', 'chat.openai.com'],
+    ['claude', 'claude.ai'], ['perplexity', 'perplexity.ai'], ['copilot', 'copilot.microsoft.com'],
+  ]) {
+    verifyReferral(source, [
+      ['https://' + domain + '/SECRET?q=SECRET', '', domain, undefined],
+      ['https://www.' + domain + '/SECRET', '?utm_source=SECRET', domain, undefined],
+    ]);
+    for (const host of ['not' + domain, domain + '.example', domain + '@other.example', 'private.' + domain]) {
+      assert.equal(trafficSource('https://' + host + '/SECRET', ''), 'other', host);
+    }
+  }
+  for (const host of ['mail.google.com', 'docs.google.com', 'openai.com', 'microsoft.com', 'google.example']) {
+    assert.equal(trafficSource('https://' + host + '/', ''), 'other', host);
+  }
+});
+
+test('only allowlisted ChatGPT campaign values override the host, after directory tags', () => {
+  verifyReferral('chatgpt', [
+    ['', '?utm_source=chatgpt.com&utm_campaign=SECRET', undefined, 'chatgpt'],
+    ['', '?utm_source=ChatGPT', undefined, 'chatgpt'],
+    ['https://www.google.com/?q=SECRET', '?ref=unknown&utm_source=chat.openai.com', 'google.com', 'chatgpt'],
+    ['https://chatgpt.com/c/SECRET', '?utm_source=chatgpt.com', 'chatgpt.com', undefined],
+  ]);
+  verifyReferral('product_hunt', [
+    ['https://chatgpt.com/', '?ref=producthunt&utm_source=chatgpt.com', 'chatgpt.com', 'product_hunt'],
+  ]);
+  verifyReferral('direct_or_unknown', [
+    ['', '?utm_source=chatgpt.com.example', undefined, undefined],
+    ['', '?utm_source=https%3A%2F%2Fchatgpt.com%2FSECRET', undefined, undefined],
+    ['bad URL SECRET', '?utm_source=SECRET', undefined, undefined],
+  ]);
+});
+
+test('registered guides retain their page and clean URL through store clicks and exits', () => {
+  for (const [path, name] of [
+    ['/guides/follow-ndjson-log-mac', 'follow_ndjson'],
+    ['/guides/inspect-codex-jsonl', 'inspect_codex'],
+  ]) {
+    const { win, requests } = browser(path + '/?utm_source=chatgpt.com&prompt=SECRET#SECRET');
+    win.document.referrer = 'https://external.example/SECRET';
+    installAnalytics(token, host, win);
+    const click = Object.assign(new Event('click'), { button: 0 });
+    Object.defineProperty(click, 'target', { value: { closest: () => ({ dataset: { store: 'guide' } }) } });
+    win.document.dispatchEvent(click);
+    win.dispatchEvent(new Event('pagehide'));
+    assert.deepEqual(requests.map(r => r.event), ['$pageview', 'website.app_store_clicked', '$pageleave']);
+    for (const { properties: p, opts } of requests) {
+      assert.equal(p.page, name);
+      assert.equal(p.$pathname, path);
+      assert.equal(p.$current_url, 'https://jsonlviewer.app' + path);
+      assert.equal(p.source, 'chatgpt');
+      assert.doesNotMatch(opts.body, /SECRET|prompt|external\.example|utm_source=/);
+    }
+    assert.equal(requests[1].properties.placement, 'guide');
+    assert.equal(requests[2].properties.$prev_pageview_pathname, path);
+  }
+});
+
 test('only known paths and referring domains can appear in web properties', () => {
   const ids = new Set();
-  for (const [path, expected] of [['/', '/'], ['/features', '/features'], ['/privacy/', '/privacy'],
-    ['/support', '/support'], ['/changelog', '/changelog'], ['/private/SECRET', '/404']]) {
+  for (const [path, expected, name] of [
+    ...routes.map(route => [route.path, route.path, route.name]),
+    ['/privacy/', '/privacy', 'privacy'], ['/private/SECRET', '/404', 'other'],
+    ['/guides/inspect-codex-jsonl/SECRET', '/404', 'other'], ['/guides/%SECRET', '/404', 'other'],
+  ]) {
     const { win, requests } = browser(path);
     win.document.referrer = 'https://www.producthunt.com/subpath/SECRET?campaign=SECRET';
     installAnalytics(token, host, win);
     const { properties: p, opts } = requests[0];
+    assert.equal(p.page, name);
     assert.equal(p.$pathname, expected);
     assert.equal(p.$referring_domain, 'producthunt.com');
     assert.equal(p.source, 'product_hunt');

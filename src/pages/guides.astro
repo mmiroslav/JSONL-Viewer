@@ -1,12 +1,23 @@
 ---
 import Article from '../components/Article.astro';
-import { guides } from '../data/guides.json';
+import { guides as sections } from '../data/guides.json';
+import { guides } from '../routes.js';
 ---
-<Article title="Working with JSONL and NDJSON" label="Guides" description="Learn how to open, search, and follow JSONL and NDJSON files using your own logs or the samples included with the app.">
-  {guides.map(guide => <section>
+<Article title="How to open JSONL and NDJSON files on a Mac" label="Guides" description="Open a local file from Finder, find a hidden error in the sample logs and follow matching records as new lines arrive.">
+  <nav class="contents" aria-label="On this page">
+    {sections.map(item => <a href={'#' + item.id}>{item.title}</a>)}
+    <a href="#examples">Try the worked guides</a>
+  </nav>
+  {sections.map(guide => <section id={guide.id}>
     <h2>{guide.title}</h2>
     <p>{guide.intro}</p>
     <ol>{guide.steps.map(step => <li>{step}</li>)}</ol>
+    {guide.id === 'hidden-error' && <p><a href="/#demo">Try this sample in the browser →</a></p>}
+    {guide.id === 'missing-fields' && <p><a href="/features#inspect">See the Mac app’s field controls →</a></p>}
   </section>)}
+  <section id="examples">
+    <h2>Practice with a small file</h2>
+    {guides.map(guide => <p><a href={guide.path}>{guide.title} →</a><br/>{guide.description}</p>)}
+  </section>
   <a href="/support">Get help with JSONL Viewer →</a>
 </Article>

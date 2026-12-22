@@ -1,0 +1,27 @@
+---
+import site from '../data/site.json';
+import { entries } from '../data/releases.json';
+const { guide, image } = Astro.props;
+const latest = entries.toSorted((a, b) => b.date.localeCompare(a.date))[0];
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const data = guide ? {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    [site.product, '/'], ['Guides', '/guides'], [guide.title, guide.path],
+  ].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absolute(path) })),
+} : {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: site.product, url: absolute('/') },
+    {
+      '@type': 'SoftwareApplication', name: site.product, url: absolute('/'),
+      author: { '@type': 'Person', name: site.developer },
+      applicationCategory: 'DeveloperApplication', operatingSystem: site.requirement,
+      softwareVersion: latest.version, image, downloadUrl: site.download,
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', url: site.download },
+    },
+  ],
+};
+---
+<script type="application/ld+json" is:inline set:html={JSON.stringify(data).replaceAll('<', '\\u003c')} />

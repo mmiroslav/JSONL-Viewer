@@ -1,0 +1,2 @@
+{"level":"info","message":"Checkout started","request":{"id":"qa-17"}}
+{"level":"error","message":"Checkout failed","request":{"id":"qa-17","status":503}}

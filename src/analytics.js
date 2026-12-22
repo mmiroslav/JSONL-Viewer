@@ -1,7 +1,8 @@
+import { routes } from './routes.js';
+
 // Only known routes and explicit actions. Never forward a browser URL or DOM text.
 const site = 'https://jsonlviewer.app';
-const storePositions = ['header', 'hero', 'footer', 'changelog'];
-const pages = ['features', 'guides', 'changelog', 'support', 'privacy'];
+const storePositions = ['header', 'hero', 'footer', 'changelog', 'guide'];
 const directories = [
   { source: 'product_hunt', domain: 'producthunt.com', tags: ['producthunt'] },
   { source: 'nextgen_tools', domain: 'nxgntools.com', tags: ['nxgntools', 'nxgn_tools', 'nextgentools'] },
@@ -21,7 +22,36 @@ const directories = [
   { source: 'spotmy', domain: 'spotmy.app', tags: [] },
 ];
 
-export function trafficSource(referrer, search) {
+// Match only these hosts and their www variants. A Google referral doesn't
+// distinguish a search result from an AI answer, or identify a search term.
+const discoverySites = [
+  { source: 'google', domain: 'google.com' },
+  { source: 'google', domain: 'google.co.uk' },
+  { source: 'google', domain: 'google.at' },
+  { source: 'google', domain: 'google.de' },
+  { source: 'bing', domain: 'bing.com' },
+  { source: 'chatgpt', domain: 'chatgpt.com' },
+  { source: 'chatgpt', domain: 'chat.openai.com' },
+  { source: 'claude', domain: 'claude.ai' },
+  { source: 'perplexity', domain: 'perplexity.ai' },
+  { source: 'copilot', domain: 'copilot.microsoft.com' },
+];
+
+function referringSite(referrer) {
+  if (!referrer) return { source: 'direct_or_unknown' };
+  try {
+    const { protocol, hostname, username, password } = new URL(referrer);
+    if (!['https:', 'http:'].includes(protocol) || username || password) return { source: 'other' };
+    if (hostname === 'jsonlviewer.app') return { source: 'internal', domain: 'jsonlviewer.app' };
+    return directories.find(d => hostname === d.domain || hostname.endsWith('.' + d.domain))
+      ?? discoverySites.find(d => hostname === d.domain || hostname === 'www.' + d.domain)
+      ?? { source: 'other' };
+  } catch {
+    return { source: 'direct_or_unknown' };
+  }
+}
+
+function campaignSource(search) {
   const params = new URLSearchParams(search);
   // Prefer a recognized listing tag, then a campaign tag, then the actual referrer.
   for (const key of ['ref', 'utm_source']) {
@@ -29,16 +59,22 @@ export function trafficSource(referrer, search) {
     if (!tag) continue;
     const match = directories.find(d => d.source === tag || d.domain === tag || d.tags.includes(tag));
     if (match) return match.source;
+    if (key === 'utm_source' && ['chatgpt.com', 'chatgpt', 'chat.openai.com'].includes(tag)) return 'chatgpt';
   }
-  if (!referrer) return 'direct_or_unknown';
-  try {
-    const { hostname } = new URL(referrer);
-    if (hostname === 'jsonlviewer.app') return 'internal';
-    const match = directories.find(d => hostname === d.domain || hostname.endsWith('.' + d.domain));
-    return match?.source ?? 'other';
-  } catch {
-    return 'direct_or_unknown';
-  }
+}
+
+function referralFields(referrer, search) {
+  const origin = referringSite(referrer);
+  const source = campaignSource(search) ?? origin.source;
+  const fields = { source };
+  if (origin.domain) fields.$referring_domain = origin.domain;
+  // Only a recognized tag can override the referrer. Never copy a raw query value.
+  if (source !== origin.source) fields.$utm_source = source;
+  return fields;
+}
+
+export function trafficSource(referrer, search) {
+  return referralFields(referrer, search).source;
 }
 
 export function observeActions(doc, send) {
@@ -79,13 +115,14 @@ export function observeActions(doc, send) {
   level.addEventListener('change', () => {
     if (level.value) firstUse('filter');
   });
-  demo.querySelector('.demo-hint button').addEventListener('click', () => firstUse('example'));
+  demo.querySelectorAll('.demo-hint button').forEach(button => {
+    button.addEventListener('click', () => firstUse('example'));
+  });
   demo.addEventListener('click', event => {
     const file = event.target.closest?.('[data-file]');
     if (file?.getAttribute('aria-pressed') === 'false') firstUse('switch_file');
-  }, true);
-  demo.addEventListener('toggle', event => {
-    if (event.target.matches('details[open]')) firstUse('expand_row');
+    // Count explicit mouse and keyboard activations, not a row opened by an example.
+    if (event.target.closest?.('details:not([open]) > summary')) firstUse('expand_row');
   }, true);
 }
 
@@ -95,26 +132,20 @@ export function installAnalytics(token, host, win = window) {
   if (location.origin !== site || navigator.globalPrivacyControl ||
       navigator.doNotTrack === '1' || !crypto?.randomUUID) return;
 
-  const path = location.pathname.replace(/^\//, '').replace(/\/$/, '');
-  const page = path === '' ? 'home' : pages.includes(path) ? path : 'other';
-  const pathname = page === 'home' ? '/' : page === 'other' ? '/404' : '/' + page;
-  const source = trafficSource(document.referrer, location.search);
-  const referrer = trafficSource(document.referrer, '');
+  const path = location.pathname.replace(/\/$/, '') || '/';
+  const route = routes.find(route => route.path === path);
+  const page = route?.name ?? 'other';
+  const pathname = route?.path ?? '/404';
   const pageviewId = crypto.randomUUID();
   // Match posthog-js cookieless_mode: 'always'. PostHog assigns visitor and
   // session IDs at ingestion. The random pageview ID only joins this document's events.
   const common = {
-    environment: 'website', page, source,
+    environment: 'website', page, ...referralFields(document.referrer, location.search),
     $cookieless_mode: true, $process_person_profile: false, $geoip_disable: true,
     $raw_user_agent: navigator.userAgent,
     $pageview_id: pageviewId,
     $host: 'jsonlviewer.app', $pathname: pathname, $current_url: site + pathname,
   };
-  const referringSite = directories.find(d => d.source === referrer);
-  if (referringSite) common.$referring_domain = referringSite.domain;
-  if (referrer === 'internal') common.$referring_domain = 'jsonlviewer.app';
-  // Only a recognized tag can override the referrer. Never copy a raw query value.
-  if (source !== referrer) common.$utm_source = source;
 
   async function capture(event, fields) {
     try {

@@ -42,11 +42,13 @@ For a preview, first create a branch from the latest published version in GitHub
 |---|---|---|
 | Homepage and screenshots | `src/data/site.json` | Headline, intro, download link, support address and feature screenshots |
 | What’s new | `src/data/releases.json` | Add one entry per published version. The newest date also controls the version on the homepage. |
-| Guides | `src/data/guides.json` | Add a guide and ordered steps |
+| Guides | `src/data/guides.json` | Edit the guide hub and its stable section anchors |
 | Support and FAQ | `src/data/support.json` | Add or edit a question and answer |
 | Privacy policy | `src/data/privacy.json` | Update the text and review date together |
 
 You can also edit these files directly in GitHub. The form definitions live in `.pages.yml`. Use images from the app with synthetic data only. The homepage demo reads three small fictional fixtures from `src/samples` at build time. Visitors can search and expand those records locally.
+
+Register each worked guide in [src/routes.js](src/routes.js), add its Astro page under `src/pages/guides/` and put its synthetic download in `public/samples/`. The guide entry supplies the sitemap, navigation, analytics label, related feature link and breadcrumbs. Keep feature IDs stable. Provide full 2280 × 1280 and 960-pixel-wide versions of the same capture. The dialog uses the full image for zoom.
 
 ## Run locally
 
@@ -73,7 +75,7 @@ Review the release notes, screenshots, support details and privacy text against 
 
 ## GitHub Pages and existing app links
 
-[GitHub Pages](https://mmiroslav.github.io/JSONL-Viewer/) publishes the root of `main`. To refresh it, run `npm run pages:sync` after editing the Astro source or CMS data. Commit the generated root HTML and `assets/astro/` together with your changes. The export reuses `public/images/` and keeps the existing `support.html` and `privacy.html` links working for installed apps. Make content edits in `src/`. The next export overwrites the generated pages.
+[GitHub Pages](https://mmiroslav.github.io/JSONL-Viewer/) publishes the root of `main`. To refresh it, run `npm run pages:sync` after editing the Astro source or CMS data. Commit the generated root HTML, `guides/*.html` and `assets/astro/` together with your changes. The export reuses `public/images/` and `public/samples/` and keeps the existing `support.html` and `privacy.html` links working for installed apps. Make content edits in `src/`. The next export overwrites the generated pages.
 
 Cloudflare builds the source with `npm run build` and serves `dist/` at [jsonlviewer.app](https://jsonlviewer.app/). The GitHub Pages export adds the project prefix to local navigation and assets. Both builds use the same canonical and Open Graph URLs. For example, `/JSONL-Viewer/guides.html` points search engines to `https://jsonlviewer.app/guides`.
 
@@ -91,7 +93,7 @@ For a production release, supply the two variables in `.env.example` to the Clou
 | --- | --- | --- |
 | `$pageview` | Once per document load, including a reload. Prerendered pages count only on activation. | Common properties only |
 | `$pageleave` | First pagehide after activation, if the browser reports it | Previous page ID, normalized path and elapsed seconds |
-| `website.app_store_clicked` | Each App Store link click | `placement` (header, hero, footer, changelog), `demo_used` on this page |
+| `website.app_store_clicked` | Each App Store link click | `placement` (header, hero, footer, changelog, guide), `demo_used` on this page |
 | `website.demo_clicked` | The visitor follows Try the demo | No additional properties |
 | `website.demo_used` | First use of each action per page | `action` (search, example, filter, switch_file, expand_row) |
 
@@ -128,9 +130,11 @@ The [SaaSearch listing](https://saasearch.io/product/jsonlviewer) uses `?ref=saa
 
 FileInfo’s [JSONL](https://fileinfo.com/extension/jsonl) and [NDJSON](https://fileinfo.com/extension/ndjson) Mac listings both link to `https://jsonlviewer.app/`. The browser must pass the referring host for an untagged visit to count as FileInfo. If it suppresses the referrer, the visit stays `direct_or_unknown`. We group both pages under one source and discard the referring path.
 
+Search and assistant referrals use exact host matches, with an optional `www.` prefix. Recognized sources are Google (`google.com`, `google.co.uk`, `google.at`, `google.de`), Bing (`bing.com`), ChatGPT (`chatgpt.com`, `chat.openai.com`), Claude (`claude.ai`), Perplexity (`perplexity.ai`) and Copilot (`copilot.microsoft.com`). Each yields a lowercase source label. Only `chatgpt.com`, `chatgpt` and `chat.openai.com` are also recognized as assistant `utm_source` values. Tags are case-insensitive. A Google referral cannot distinguish a search result from an AI answer.
+
 Recognized `ref` tags take precedence over `utm_source` tags, then the referring host. Only the domains above and `jsonlviewer.app` can appear in `$referring_domain`. A tag without a matching referrer sets `$utm_source` to the fixed source label. Remaining visits use `internal`, `other` or `direct_or_unknown`. Earlier unclassified referrals cannot be separated retrospectively.
 
-The current page address is reconstructed from six known paths or /404, with no search string or fragment. Use `$pageview_id` or `demo_used` for same-page demo-to-store reports. For actual installs use App Store Connect.
+The current page address is reconstructed from [registered paths](src/routes.js) or `/404`, with no search string or fragment. Use `$pageview_id` or `demo_used` for same-page demo-to-store reports. The two example buttons share one first-use action. Only a user opening a closed row counts as `expand_row`. For multi-page visits, use the session’s first page view to identify the landing page and source. For actual downloads use App Store Connect.
 
 Historical views remain under `website.page_viewed` and do not populate native Web Analytics. For a trend spanning the change use both event names. Each build sends only one of them. These counts include reloads. Following a fragment link such as `#demo` on the same page does not create another page view.
 

@@ -1,30 +1,43 @@
 {
   "guides": [
     {
-      "title": "Open either format on your Mac",
-      "intro": "JSON Lines (JSONL) and newline-delimited JSON (NDJSON) store one JSON value per line. JSONL Viewer displays each line as a separate row.",
+      "id": "open",
+      "title": "Open a file from Finder",
+      "intro": "JSON Lines and NDJSON store one JSON value per line. Each physical line gets its own row and keeps its original number when you filter or sort.",
       "steps": [
-        "Drag a .jsonl, .ndjson, or .jsonlines file from Finder into the app. You can also press ⌘O to open several files at once.",
-        "Choose a file in the sidebar. To try both formats, choose Help → Open Sample Logs. Open application.jsonl under Debug logs, then expand Workers and select sync-worker.ndjson.",
-        "Select a row and press Space. Switch between All fields, JSON, and Raw line to compare the parsed record with its source."
+        "Control-click a .jsonl, .ndjson or .jsonlines file in Finder and choose Open With → JSONL Viewer. You can also drag it into the app, press ⌘O to add files or ⇧⌘O to add a folder.",
+        "Select the file in the sidebar. For practice, choose Help → Open Sample Logs. Under Debug logs, try application.jsonl or open Workers → sync-worker.ndjson.",
+        "Select a row and press Space. Compare All fields, highlighted JSON and Raw line. Raw line shows the source text before formatting."
       ]
     },
     {
-      "title": "Find a failed request",
-      "intro": "The bundled application.jsonl sample contains a failed sync request. Its HTTP status appears inside a nested object.",
+      "id": "hidden-error",
+      "title": "Find a hidden error code",
+      "intro": "A sync request failed. The message mentions 503, but the reason and the retry flag are inside the record.",
       "steps": [
-        "Choose Help → Open Sample Logs, then select application.jsonl under Debug logs.",
-        "Press ⌘F and search for service_unavailable. The line remains visible even though the error code is outside the message column.",
-        "Expand the matching row to inspect the request, HTTP status, and retry flag. Clear the search to see what happened next."
+        "Choose Help → Open Sample Logs and select application.jsonl under Debug logs. Set the level picker to All Levels.",
+        "Press ⌘F and search for service_unavailable. Only line 5 matches, even though the message column does not contain that text.",
+        "Select line 5 and press Space. In JSON, look for request.status = 503 and error.retryable = true. Clear the search to see the retry scheduled on line 6."
       ]
     },
     {
+      "id": "missing-fields",
+      "title": "Find a missing column or a broken line",
+      "intro": "The initial list of top-level fields comes from the first 128 lines. Nested fields and keys introduced later may be missing from the table.",
+      "steps": [
+        "For a nested value, expand its row. In All fields, expand the parent, right-click the field name and choose Show as Column.",
+        "For later top-level keys, choose Columns → Scan Entire File for Columns… and check the new fields you want to show.",
+        "For malformed JSON or a blank line inside the file, expand the row and choose Raw line. Check that each value fits on one physical line. A complete array or scalar on one line is one record."
+      ]
+    },
+    {
+      "id": "follow",
       "title": "Follow a growing NDJSON log",
-      "intro": "Keep the latest matching entries in sight as a process writes to its log.",
+      "intro": "Use a request ID to keep only the relevant entries in view while your process writes to the same file.",
       "steps": [
-        "Open the file that the process is updating. If a new file appears in an existing folder, add the folder again to discover it.",
-        "Choose a log level or enter a search term. Click Auto-scroll in the status bar or press ⇧⌘F.",
-        "Scroll up to pause following. The file continues to refresh. Click Auto-scroll again to return to the newest matches."
+        "Open the file and search for the ID. Click Auto-scroll in the status bar or press ⇧⌘F.",
+        "Scroll up to pause following. The file continues to refresh. Turn Auto-scroll back on to restore file order and return to the newest matches.",
+        "If the process creates a new filename, open that file separately or add its folder again."
       ]
     }
   ]

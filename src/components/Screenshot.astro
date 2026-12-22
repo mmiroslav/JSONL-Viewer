@@ -1,0 +1,10 @@
+---
+const { feature, eager = false, inGuide = false } = Astro.props;
+---
+<button type="button" class="screenshot" data-title={feature.title}
+  aria-label={'Preview screenshot · ' + feature.title} aria-haspopup="dialog" aria-controls="screenshot-preview">
+  <img src={feature.image} alt={feature.alt} width="2280" height="1280"
+    srcset={feature.thumbnail + ' 960w, ' + feature.image + ' 2280w'}
+    sizes={inGuide ? 'min(90vw, 736px)' : '(max-width: 760px) 90vw, min(54vw, 630px)'}
+    loading={eager ? 'eager' : 'lazy'} />
+</button>

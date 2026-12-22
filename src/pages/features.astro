@@ -1,15 +1,18 @@
 ---
 import Article from '../components/Article.astro';
+import Screenshot from '../components/Screenshot.astro';
 import ScreenshotPreview from '../components/ScreenshotPreview.astro';
 import site from '../data/site.json';
+import { guides } from '../routes.js';
 ---
-<Article wide title="Inside JSONL Viewer" label="Features" description="Trace a failed payment across JSONL and NDJSON files. These Mac screenshots use fictional checkout logs.">
-  {site.features.map((feature, i) => <section class="feature">
-    <div><h2>{feature.title}</h2><p>{feature.text}</p></div>
-    <button type="button" class="screenshot" data-title={feature.title}
-      aria-label={'Preview screenshot · ' + feature.title} aria-haspopup="dialog" aria-controls="screenshot-preview">
-      <img src={feature.image} alt={feature.alt} width="2272" height="1420" loading={i === 0 ? 'eager' : 'lazy'} />
-    </button>
+<Article wide title="Search, sort and follow JSONL logs on Mac" label="Features" description="Trace a failed payment, compare response times and follow new NDJSON records. These screenshots show fictional checkout logs in JSONL Viewer 1.4.">
+  {site.features.map((feature, i) => <section id={feature.id} class="feature">
+    <div>
+      <h2>{feature.title}</h2><p>{feature.text}</p>
+      {feature.id === 'browse' && <p><a href="/guides#hidden-error">Try a separate sync error in the bundled sample →</a></p>}
+      {guides.filter(guide => guide.feature === feature.id).map(guide => <p><a href={guide.path}>{guide.title} →</a></p>)}
+    </div>
+    <Screenshot feature={feature} eager={i === 0} />
   </section>)}
   <ScreenshotPreview />
 </Article>

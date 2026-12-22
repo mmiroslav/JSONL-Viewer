@@ -1,0 +1,48 @@
+---
+import WorkedGuide from '../../components/WorkedGuide.astro';
+const retry = '{"level":"info","message":"Retry succeeded","request":{"id":"qa-17","status":200}}';
+const exportCommand = `/usr/bin/log show --style ndjson --last 5m \\
+  --predicate 'subsystem == "com.example.Checkout"' > checkout-export.ndjson`;
+---
+<WorkedGuide caption="The blue Auto-scroll button is in the lower right. This longer example shows events.ndjson after ten new lines arrived.">
+  <section id="follow">
+    <h2>Follow request qa-17</h2>
+    <ol>
+      <li>In Finder, Control-click the downloaded <code>checkout.ndjson</code> and choose <strong>Open With → JSONL Viewer</strong>. Press ⌘F, type <code>qa-17</code> and leave <strong>All Levels</strong> selected. Both lines match.</li>
+      <li>Select line 2 and press Space. In <strong>All fields</strong>, expand <code>request</code>, right-click <code>status</code> and choose <strong>Show as Column</strong>. The failed request has status 503.</li>
+      <li>Click <strong>Auto-scroll</strong> in the status bar or press ⇧⌘F. Leave the file open in the Mac app.</li>
+    </ol>
+  </section>
+  <section id="append">
+    <h2>Append a successful retry</h2>
+    <p>In a plain-text editor, add this as the third line of the same file and save. The download already ends with a newline. Leave no blank line between records.</p>
+    <pre><code>{retry}</code></pre>
+    <p>If you prefer Terminal, open the folder containing the download, check the filename and run this command once instead.</p>
+    <pre><code>{`printf '%s\\n' '${retry}' >> checkout.ndjson`}</code></pre>
+    <p>Look for three matches. The new row appears even though the file is short enough to fit without scrolling.</p>
+    <table>
+      <caption>Expected matches for qa-17</caption>
+      <thead><tr><th>Line</th><th>Message</th><th>request.status</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Checkout started</td><td>Absent</td></tr>
+        <tr><td>2</td><td>Checkout failed</td><td>503</td></tr>
+        <tr><td>3</td><td>Retry succeeded</td><td>200</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Still seeing only the error?</strong> The retry has level <code>info</code>. Choose <strong>All Levels</strong> to see it. If your process started a new file under a different name, open that file separately.</p>
+  </section>
+  <Fragment slot="more">
+    <section id="pause">
+      <h2>Pause and copy a ticket excerpt</h2>
+      <p>In a longer log, scroll up to pause following. The file keeps refreshing. Sorting also pauses Auto-scroll. Turning it back on restores file order and returns to the newest matches.</p>
+      <p>With the search active, use <strong>Edit → Copy Matching Lines</strong>. The app copies raw lines in file order, up to 5 MiB. Check the full text for sensitive values before sharing any excerpt.</p>
+    </section>
+    <section id="mac-logs">
+      <h2>Export a Mac log as NDJSON</h2>
+      <p>For a snapshot of a test app’s recent activity, replace the fictional subsystem with your own. In Terminal use a folder where the output filename is unused. The export can include sensitive metadata.</p>
+      <pre><code>{exportCommand}</code></pre>
+      <p>Use <code>--style ndjson</code> for one dictionary per line. The final <code>finished</code> record marks the end of the export. The <code>json</code> style produces an array. JSONL Viewer cannot open a <code>.logarchive</code> directly.</p>
+      <p>For an export with matching events, open <strong>Fields</strong> (⌥⌘I). Set <strong>Main message</strong> to <code>eventMessage</code> and <strong>Log level</strong> to <code>messageType</code>, then choose <strong>Save for This File</strong>. Error is recognized. Keep All Levels selected to include values such as Default and Fault.</p>
+    </section>
+  </Fragment>
+</WorkedGuide>

@@ -5,43 +5,56 @@
   "requirement": "macOS 14 or later",
   "headline": "JSONL Viewer",
   "platform": "for Mac",
-  "intro": "Open JSONL and NDJSON files in a native Mac app. Search nested fields, filter by log level, and follow new entries as they arrive.",
+  "intro": "A free, read-only Mac app for JSON Lines and NDJSON files. Find a request ID in a nested field, inspect the original line and follow new matches as your log grows.",
   "features": [
     {
-      "title": "Browse your logs",
-      "text": "Open a folder of .jsonl, .ndjson, or .jsonlines files. Switch between them in the sidebar and keep the original line numbers in view, even when a line contains invalid JSON.",
-      "image": "/images/v1-3/browse.png",
-      "alt": "JSONL Viewer showing checkout.jsonl, its folder sidebar, and color-coded log levels."
+      "id": "browse",
+      "title": "Start with the failed request",
+      "text": "Open a file or folder from Finder. In checkout.jsonl, a slow response on line 5 precedes an HTTP 503 on line 6. Select line 6 and press Space to see what the payments service returned.",
+      "image": "/images/v1-4/browse.webp",
+      "thumbnail": "/images/v1-4/browse-960.webp",
+      "alt": "Checkout log with a warning on line 5 and a failed payment on line 6 of 204."
     },
     {
-      "title": "Inspect a record",
-      "text": "Press Space to expand a row. Browse its nested fields, read formatted JSON, or check the original line. Copy a value or its field path for a bug report.",
-      "image": "/images/v1-3/inspect.png",
-      "alt": "Line 8 expanded to show an HTTP 503 error, its request ID, and the Expand and Copy controls."
+      "id": "inspect",
+      "title": "Read the nested fields",
+      "text": "Choose JSON to see the highlighted response, or Raw line to check its original text. In All fields, expand response, right-click status and choose Show as Column. Now you can compare response.status across rows.",
+      "image": "/images/v1-4/inspect.webp",
+      "thumbnail": "/images/v1-4/inspect-960.webp",
+      "alt": "The JSON tab shows response.code, retry and status inside the expanded checkout error."
     },
     {
-      "title": "Search and filter",
-      "text": "Press ⌘F and search for a word or request ID, even in a hidden or nested field. Choose Error to narrow the results, then copy the matching lines.",
-      "image": "/images/v1-3/search.png",
-      "alt": "The Error filter and highlighted checkout search return 18 matches with a Copy 18 Lines button."
+      "id": "sort",
+      "title": "Find the slowest request per service",
+      "text": "In requests.ndjson, click service to group rows in ascending order. Shift-click duration_ms to add it, then Shift-click it again for descending order. Click Line to restore file order. Sorting pauses Auto-scroll.",
+      "image": "/images/v1-4/sort.webp",
+      "thumbnail": "/images/v1-4/sort-960.webp",
+      "alt": "Numbered headers sort by service first and duration_ms second. Cache requests on lines 46 and 12 took 187 and 87 ms."
     },
     {
-      "title": "Choose your columns",
-      "text": "Expand a record and choose Show as Column for a nested field. Use the Columns menu to show or hide fields and scan the rest of the file for more.",
-      "image": "/images/v1-3/columns.png",
-      "alt": "The Columns menu with request.path and response.status selected and an option to scan the entire file."
+      "id": "search",
+      "title": "Copy just the matching lines",
+      "text": "Press ⌘F, search for checkout and choose Error. In this example, 18 lines match. Copy 18 Lines puts the original records on the clipboard in file order, even after sorting. The limit is 5 MiB.",
+      "image": "/images/v1-4/search.webp",
+      "thumbnail": "/images/v1-4/search-960.webp",
+      "alt": "Searching checkout with the Error filter shows 18 of 204 lines and enables Copy 18 Lines."
     },
     {
-      "title": "Map fields for each file",
-      "text": "In this NDJSON file, messages are stored in payload.text and log levels in severity. Choose those fields in the Fields inspector, then click Save for This File.",
-      "image": "/images/v1-3/fields.png",
-      "alt": "The Fields inspector for network.ndjson uses payload.text for the message and severity for the log level."
+      "id": "fields",
+      "title": "Choose a different message field",
+      "text": "Open Fields with ⌥⌘I. In gateway.jsonl, choose payload.text for Main message and severity for Log level. Preview the changes, then choose Save for This File.",
+      "image": "/images/v1-4/fields.webp",
+      "thumbnail": "/images/v1-4/fields-960.webp",
+      "alt": "The Fields inspector maps payload.text, severity and service in gateway.jsonl."
     },
     {
-      "title": "Follow a live log",
-      "text": "Turn on Auto-scroll to follow the newest matching lines. Scroll up to investigate an earlier event while the file keeps refreshing in the background.",
-      "image": "/images/v1-3/follow.png",
-      "alt": "Auto-scroll is on and the latest entry shows a successful checkout on line 368."
+      "id": "follow",
+      "title": "Follow new matches",
+      "text": "Turn on Auto-scroll with ⇧⌘F. As a process appends lines, the newest match stays in view. Scroll up to pause following while the file keeps refreshing. Turn Auto-scroll back on to restore file order and return to the bottom.",
+      "image": "/images/v1-4/follow.webp",
+      "thumbnail": "/images/v1-4/follow-960.webp",
+      "alt": "Auto-scroll is on and events.ndjson has reached line 106 after ten new records."
     }
-  ]
+  ],
+  "developer": "Miroslav Milivojevic"
 }

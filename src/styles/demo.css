@@ -50,8 +50,8 @@
 .none button {color:#86c2ff; text-decoration:underline}
 .status {min-height:37px; border-top:1px solid #45464c; background:#292a2f; color:#c4c6ce; justify-content:space-between; padding:0 10px 0 16px; font-size:12px}
 .reset {gap:6px; padding:6px 8px; border-radius:6px}
-.demo-hint {flex-wrap:wrap; justify-content:center; gap:8px; margin-top:36px; text-align:center; font-size:14px; line-height:1.55; color:#495d78}
-.demo-hint button {font:13px ui-monospace,monospace; padding:2px 6px; color:var(--blue); border:1px solid #bed3f5; background:#f0f7ff; border-radius:6px}
+.demo-hint {flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:20px; text-align:center; font-size:14px; line-height:1.55; color:#495d78}
+.demo-hint button {font-size:14px; font-weight:550; padding:6px 11px; color:var(--blue); border:1px solid #bed3f5; background:#f0f7ff; border-radius:6px}
 @media (max-width:1080px) {
   #demo {width:93%}
   .window {grid-template-columns:195px minmax(0,1fr)}
@@ -82,10 +82,19 @@
   .records summary span:first-child {gap:3px}
   .records pre {padding:12px; font-size:12px}
   .records {min-height:280px}
-  .demo-hint {font-size:13px; margin-top:25px; padding:0 15px; text-wrap:balance}
+  .demo-hint {font-size:13px; margin-bottom:16px; text-wrap:balance}
 }
 @media (max-width:360px) {
   .window aside {font-size:9.5px}
   .pick {padding-inline:3px}
   .columns {font-size:12px; grid-template-columns:32px 57px minmax(0,1fr)}
+}
+
+.demo-hint button:hover {background:#fff; border-color:var(--blue)}
+.demo-caption {margin-top:32px; text-align:center; font-size:15px; line-height:1.55; color:var(--sub); text-wrap:balance}
+.demo-caption a {color:var(--blue); font-weight:560}
+.demo-caption a:hover {text-decoration:underline}
+@media (max-width:500px) {
+  .demo-hint span {width:100%; font-weight:600}
+  .demo-hint button {font-size:13px; padding:8px}
 }

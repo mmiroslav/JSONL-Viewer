@@ -8,6 +8,7 @@ content:
     path: src/data/site.json
     fields:
       - {name: product, label: App name, type: string, required: true}
+      - {name: developer, label: Developer, type: string, required: true}
       - {name: download, label: Mac App Store URL, type: string, required: true}
       - {name: email, label: Support email, type: string, required: true}
       - {name: requirement, label: System requirement, type: string, required: true}
@@ -19,9 +20,11 @@ content:
         type: object
         list: true
         fields:
+          - {name: id, label: Stable section anchor, type: string, required: true}
           - {name: title, type: string, required: true}
           - {name: text, label: Description, type: text, required: true}
-          - {name: image, label: Screenshot, type: image, required: true}
+          - {name: image, label: Full screenshot, type: image, required: true}
+          - {name: thumbnail, label: 960px screenshot, type: image, required: true}
           - {name: alt, label: Accessible image description, type: string, required: true}
   - name: releases
     label: What's new
@@ -47,6 +50,7 @@ content:
         list: true
         fields:
           - {name: title, type: string, required: true}
+          - {name: id, label: Stable section anchor, type: string, required: true}
           - {name: intro, label: Introduction, type: text, required: true}
           - {name: steps, type: text, list: true, required: true}
   - name: support
