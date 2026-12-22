@@ -1,6 +1,36 @@
 # JSONL Viewer for Mac
 
-The Astro project builds the product website for [jsonlviewer.app](https://jsonlviewer.app). The Mac app is maintained separately. Only the files generated in `dist/` are served by Cloudflare.
+[JSONL Viewer](https://jsonlviewer.app/) is a free, native Mac app for reading JSON Lines (`.jsonl`, `.jsonlines`) and NDJSON (`.ndjson`) files. Open a file from Finder, search nested fields and follow new entries as they arrive.
+
+**[Download on the Mac App Store](https://apps.apple.com/app/id6825844945)** · [Try the demo](https://jsonlviewer.app/#demo) · [Guides](https://jsonlviewer.app/guides) · [Support](https://jsonlviewer.app/support) · [What’s new](https://jsonlviewer.app/changelog)
+
+Requires macOS 14 or later. No account needed.
+
+![JSONL Viewer for Mac showing a failed checkout with its HTTP 503 status and retry flag in the expanded JSON](.github/images/checkout.png)
+
+## Try it with a sample sync log
+
+1. Open the [interactive demo](https://jsonlviewer.app/#demo) and select `application.jsonl`.
+2. Search for `service_unavailable`. The app finds the code inside a nested field even though it’s missing from the message.
+3. Expand **line 5**. The server returned HTTP 503 and `error.retryable` is `true`.
+
+To try the same example in the Mac app, choose **Help → Open Sample Logs** and open `application.jsonl` under **Debug logs**.
+
+## Working with your own files
+
+- **Compare requests.** Turn a nested value into a column, then sort by service and response time. Original line numbers stay visible.
+- **Share a finding.** Filter by log level or search for a request ID. Copy matching lines in file order or copy a single value or field path.
+- **Follow a live log.** Turn on Auto-scroll to see new matches. Scroll up to pause following while the file keeps refreshing.
+- **Inspect malformed lines.** Expand a row to read the original text at its line number.
+
+The app opens files read-only and processes their contents on your Mac. You can read and search offline. Usage analytics and crash reports are on by default and can be turned off separately in **Settings**. [Privacy details](https://jsonlviewer.app/privacy)
+
+## About this repository
+
+This repository contains the Astro website for [jsonlviewer.app](https://jsonlviewer.app/). Miroslav Milivojevic maintains the Mac app separately.
+
+<details>
+<summary>Website development, deployment and analytics</summary>
 
 ## Edit the site
 
@@ -20,7 +50,7 @@ You can also edit these files directly in GitHub. The form definitions live in `
 
 ## Run locally
 
-Use Node.js 24 and npm. From this folder, run `npm ci`, then `npm run dev`. Run `npm run check` to build the static pages, check links and editable fields, and run a Wrangler deployment dry run. This command does not publish the site.
+Use Node.js 24 and npm. From this folder, run `npm ci`, then `npm run dev`. After editing the site, run `npm run pages:sync` with the PostHog token unset to refresh the GitHub Pages export. Run `npm run check` to build the static pages, test both outputs and run a Wrangler deployment dry run. Neither command publishes the site.
 
 ## Cloudflare Workers
 
@@ -33,19 +63,19 @@ Use the repository root. Keep the Worker name in sync with `wrangler.jsonc`.
 | Deploy command | `npx wrangler deploy` |
 | Preview command | `npx wrangler preview` |
 | Enable Preview builds | On |
-| Production branch | `main` once the Astro project is present there |
+| Production branch | `main` |
 | Root directory | Repository root |
 | Static assets | `./dist` in `wrangler.jsonc` |
 
 This static site requires no custom build secrets. The Cloudflare dashboard manages its GitHub integration. Treat preview URLs as public unless access protection has been configured.
 
-For the first deployment, review the release notes, screenshots, support details and privacy text against the shipped app before merging. Check the Cloudflare-provided URL first. Then add `jsonlviewer.app` under **Settings → Domains & Routes → Add → Custom Domain**. Verify the homepage, support and privacy pages over HTTPS before updating any App Store or app links.
+Review the release notes, screenshots, support details and privacy text against the shipped app before merging. After deployment, verify the homepage, support and privacy pages on both hosts.
 
 ## GitHub Pages and existing app links
 
 [GitHub Pages](https://mmiroslav.github.io/JSONL-Viewer/) publishes the root of `main`. To refresh it, run `npm run pages:sync` after editing the Astro source or CMS data. Commit the generated root HTML and `assets/astro/` together with your changes. The export reuses `public/images/` and keeps the existing `support.html` and `privacy.html` links working for installed apps. Make content edits in `src/`. The next export overwrites the generated pages.
 
-Cloudflare builds directly from the source with `npm run build` and serves `dist/` at the site root. Its URLs do not include the GitHub project prefix. Once the custom domain is verified, the GitHub Pages URLs can redirect to the corresponding pages on that domain.
+Cloudflare builds the source with `npm run build` and serves `dist/` at [jsonlviewer.app](https://jsonlviewer.app/). The GitHub Pages export adds the project prefix to local navigation and assets. Both builds use the same canonical and Open Graph URLs. For example, `/JSONL-Viewer/guides.html` points search engines to `https://jsonlviewer.app/guides`.
 
 To undo a release, revert its commit in GitHub. For a quick recovery, use Cloudflare’s version history to roll back as well. A dashboard rollback leaves the Git history unchanged.
 
@@ -105,3 +135,5 @@ The current page address is reconstructed from six known paths or /404, with no 
 Historical views remain under `website.page_viewed` and do not populate native Web Analytics. For a trend spanning the change use both event names. Each build sends only one of them. These counts include reloads. Following a fragment link such as `#demo` on the same page does not create another page view.
 
 The [cookieless](https://posthog.com/docs/privacy/data-collection#cookieless-tracking) Capture API requests mirror the web SDK's `always` mode with the reserved `$posthog_cookieless` distinct ID and `$cookieless_mode=true`. PostHog assigns visitor and session IDs at ingestion. The daily visitor estimate uses the IP address, user agent, date and host. It cannot reliably identify returning visitors across days. The client skips PostHog for Do Not Track and Global Privacy Control, disables person processing and location enrichment, and omits credentials and the HTTP referrer. No general autocapture, web vitals or replay scripts run. Interpret bounce rates accordingly. Update the privacy notice if these practices change.
+
+</details>

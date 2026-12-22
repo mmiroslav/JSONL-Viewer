@@ -61,12 +61,21 @@ test('Search metadata uses the public host and clean URLs', () => {
     const html = read('dist/' + page);
     if (page === '404.html') {
       assert.match(html, /name="robots" content="noindex"/);
+      assert.doesNotMatch(html, /rel="canonical"/);
       continue;
     }
     const canonical = 'https://jsonlviewer.app/' + page.replace(/^(index)?\.html$|\.html$/, '');
     assert.ok(html.includes('rel="canonical" href="' + canonical + '"'), page);
+    assert.ok(html.includes('property="og:url" content="' + canonical + '"'), page);
     assert.ok(sitemap.includes('<loc>' + canonical + '</loc>'), page);
     assert.equal(html.match(/<h1(?:\s|>)/g)?.length, 1, page);
+  }
+});
+
+test('GitHub Pages preserves canonical URLs, sharing metadata and indexing rules', () => {
+  const metadata = html => html.match(/<(?:link rel="canonical"|meta property="og:(?:url|image)"|meta name="robots")[^>]*>/g);
+  for (const page of pages) {
+    assert.deepEqual(metadata(read(page)), metadata(read('dist/' + page)), page);
   }
 });
 
