@@ -1,0 +1,5 @@
+{"custom_id":"checkout","result":"Pass","status":200}
+{"custom_id":"address","result":"Pass","status":200}
+{"custom_id":"refund","result":"Fail","status":429}
+{"custom_id":"coupon","result":"Pass","status":200}
+{"custom_id":"tax","result":"Pass","status":200}

@@ -23,3 +23,11 @@ export const routes = [
   { path: '/support', name: 'support', nav: 'Support' },
   { path: '/privacy', name: 'privacy' },
 ];
+
+// Unlisted until the app ships. Keep out of routes and guides.
+export const comparisonPreview = {
+  path: '/guides/compare-jsonl-files', name: 'compare_jsonl',
+  title: 'Compare two JSONL files on Mac by ID or line number',
+  description: 'Both test runs passed four of five cases, but a different case failed. Match reordered JSONL records by ID to find the regression, the recovery and a duplicate.',
+  feature: 'fields',
+};

@@ -1,0 +1,125 @@
+---
+import { readFileSync } from 'node:fs';
+import Layout from '../../components/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import site from '../../data/site.json';
+import { comparisonPreview as guide } from '../../routes.js';
+
+const examples = ['run-a.jsonl', 'run-b.jsonl'].map(name => ({
+  name,
+  contents: readFileSync('public/samples/' + name, 'utf8').trimEnd(),
+}));
+const nested = '{"request":{"id":"qa-17"},"response":{"status":503}}';
+const retry = '{"request":{"id":"qa-17"},"response":{"status":200}}';
+---
+<Layout title={guide.title + ' · JSONL Viewer'} description={guide.description} guide={guide} noindex>
+  <article class="document walkthrough wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">{site.product}</a><Icon name="next" size={13}/>
+      <a href="/guides">Guides</a><Icon name="next" size={13}/>
+      <span aria-current="page">{guide.title}</span>
+    </nav>
+    <h1>{guide.title}</h1>
+    <p class="intro">{guide.description}</p>
+    <p class="byline">By {site.developer} · Compare Runs preview · {site.requirement}</p>
+    <p>Line 3 failed in both files. In Run A it was <code>refund</code>. In Run B it was <code>checkout</code>. If you only check the line number or the total, you miss both changes.</p>
+    <nav class="contents" aria-label="On this page">
+      <a href="#try-it">Try the sample files</a>
+      <a href="#match-by">Match by</a>
+      <a href="#outcome">Pass and Fail</a>
+      <a href="#results">Read the results</a>
+    </nav>
+    <section id="try-it">
+      <h2>Try the two sample files</h2>
+      <p>You can inspect the fictional files below or download them. Each line is a separate JSON record.</p>
+      {examples.map(({ name, contents }) =>
+        <div class="fixture">
+          <div>
+            <a href={'/samples/' + name} download={name}><Icon name="download" size={17}/> Download {name}</a>
+            <span>Fictional data · 5 lines</span>
+          </div>
+          <details>
+            <summary>View the file contents</summary>
+            <pre><code>{contents}</code></pre>
+          </details>
+        </div>
+      )}
+      <p><strong>Availability.</strong> These steps use a build of JSONL Viewer with Compare Runs. If the command is missing from your File menu, you can still follow the example using the files above and the results below.</p>
+      <ol>
+        <li>Choose <strong>Help → Open Sample Logs</strong> and expand <strong>Record comparisons</strong>. For your own files, open both in the same window using <strong>File → Add Files…</strong>.</li>
+        <li>Choose <strong>File → Compare Runs…</strong> (⇧⌘K). Use <code>run-a.jsonl</code> as the baseline and <code>run-b.jsonl</code> as the newer run. Swap the files if they are reversed.</li>
+        <li>Choose <strong>ID path</strong>. Set <strong>ID</strong> to <code>custom_id</code> and <strong>Outcome</strong> to <code>result</code>. Click <strong>Compare</strong>.</li>
+      </ol>
+      <p>The comparison reads all source lines. Filters and sorting in the main window do not change which rows are compared.</p>
+    </section>
+    <section id="match-by">
+      <h2>Should you match by ID path or line number?</h2>
+      <p><strong>Choose ID path if rows can move.</strong> Enter the path to the field that identifies a case. In the example, enter <code>custom_id</code>. The value <code>checkout</code> then connects line 1 in Run A to line 3 in Run B.</p>
+      <p>Each ID must be a nonblank string or a number and occur exactly once in each file for a verified match. The text <code>"42"</code> and the number <code>42</code> are different IDs. If a value occurs twice, inspect the original lines before deciding which one belongs to the case.</p>
+      <p><strong>Choose Line number when the order is reliable.</strong> This pairs line 1 with line 1, line 2 with line 2 and so on. Inserting a single line can shift every later pair. Enter an ID path in <strong>Check ID</strong> to flag mismatches. Leaving it blank lets you inspect positions without inferring regressions or recoveries, even if each run has a pass count.</p>
+      <table>
+        <caption>What happens to the first record in Run A?</caption>
+        <thead><tr><th>Match by</th><th>Run A</th><th>Run B</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">ID path</th><td>checkout · 1</td><td>checkout · 3</td></tr>
+          <tr><th scope="row">Line number</th><td>checkout · 1</td><td>refund · 1</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Nested fields.</strong> Use <code>request.id</code> for a key inside an object, <code>items[0].id</code> for the first array item or <code>$["request.id"]</code> for a literal key containing a dot. Type to search on macOS 15 or later. The chevron opens the full list of sampled paths. If a field appears later in a file, enter its path directly.</p>
+    </section>
+    <section id="outcome">
+      <h2>How does Outcome determine Pass or Fail?</h2>
+      <p>The optional <strong>Outcome</strong> field tells JSONL Viewer how each record turned out. Enter a field path such as <code>result</code>, <code>passed</code> or <code>response.status</code>. Use a different path from the ID. The app reads that field in each run and compares the two outcomes for verified pairs.</p>
+      <table>
+        <caption>Recognized outcome values</caption>
+        <thead><tr><th>JSON value</th><th>Pass</th><th>Fail</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Boolean</th><td><code>true</code></td><td><code>false</code></td></tr>
+          <tr><th scope="row">Text</th><td>pass, passed, success, succeeded, ok</td><td>fail, failed, failure, error</td></tr>
+          <tr><th scope="row">HTTP code</th><td>200–299</td><td>400–599</td></tr>
+        </tbody>
+      </table>
+      <p>Text matching ignores case and surrounding whitespace. For example, <code>" PASSED "</code> counts as Pass. Use JSON booleans for true and false. The strings <code>"true"</code> and <code>"false"</code> are unknown.</p>
+      <p>HTTP codes must be numbers. The final key must read <code>status</code>, <code>statuscode</code>, <code>httpstatus</code> or <code>httpstatuscode</code> after removing nonletters and ignoring case. This includes <code>status_code</code> and <code>httpStatusCode</code>. A numeric <code>304</code>, the string <code>"200"</code> and a <code>score</code> of 503 are unknown. Missing fields, nulls and other unrecognized values are also unknown.</p>
+      <p><strong>Example with an HTTP retry.</strong> Suppose these are records from two runs, one line from each file.</p>
+      <pre><code>{nested + '\n' + retry}</code></pre>
+      <p>Set ID to <code>request.id</code> and Outcome to <code>response.status</code>. The same request, <code>qa-17</code>, went from 503 to 200. Its result is <strong>Recovered</strong>.</p>
+      <h3>What if I leave Outcome empty?</h3>
+      <p>Use the chevron beside Outcome and choose <strong>Clear field</strong>. Click Compare again. You can still match records, see differences and open the original JSON. The summary shows line counts. A verified pair says <strong>Matched</strong> without a pass/fail verdict. Missing records and duplicate IDs still appear.</p>
+      <p>Try this with <code>checkout</code>. You can see <code>200 → 503</code> in its fields. Set Outcome back to <code>result</code> to see why it is marked <strong>Regressed</strong>.</p>
+    </section>
+    <section id="results">
+      <h2>Read the results and inspect the original lines</h2>
+      <p>With <code>custom_id</code> and <code>result</code> selected, both files show four passes out of five. These totals count individual rows, including both coupon rows.</p>
+      <table>
+        <caption>Five cases grouped by custom_id</caption>
+        <thead><tr><th>Case</th><th>Run A</th><th>Run B</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">checkout</th><td>Pass · 1</td><td>Fail · 3</td><td>Regressed</td></tr>
+          <tr><th scope="row">address</th><td>Pass · 2</td><td>Absent</td><td>Missing</td></tr>
+          <tr><th scope="row">refund</th><td>Fail · 3</td><td>Pass · 1</td><td>Recovered</td></tr>
+          <tr><th scope="row">coupon</th><td>Pass · 4</td><td>Lines 2, 5</td><td>Duplicate ID</td></tr>
+          <tr><th scope="row">tax</th><td>Pass · 5</td><td>Pass · 4</td><td>Unchanged</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Regressed</strong> means Pass became Fail. <strong>Recovered</strong> means Fail became Pass. <strong>Unchanged</strong> means the recognized outcomes agree, even if other fields differ. A verified pair with an unknown outcome is <strong>Matched</strong>. A case present only in Run B is <strong>Added</strong>.</p>
+      <p>Use ↑ and ↓ to browse cases. Review <strong>Changes</strong> or switch to <strong>JSON</strong> or <strong>Raw</strong>. If a file refreshes, compare again before sharing a result.</p>
+      <p>For a verified comparison, choose <strong>Preview ticket note</strong>. The note starts with line numbers. Check only the fields you want to share, review their values and choose <strong>Copy note</strong>. Reproduction steps are optional.</p>
+    </section>
+    <section class="next-step">
+      <h2>Try another JSONL example</h2>
+      <p><a href="/guides/follow-ndjson-log-mac">Follow a failed request and its retry</a> in one growing file. JSONL Viewer reads your files locally and leaves them unchanged.</p>
+      <a data-store="guide" class="button primary" href={site.download}>View JSONL Viewer on the Mac App Store <Icon name="external"/></a>
+    </section>
+  </article>
+</Layout>
+<style>
+  .fixture { margin: 16px 0; }
+  .walkthrough h3 { margin-top: 24px; }
+  .walkthrough h3 + p { margin-top: 10px; }
+  .walkthrough section { scroll-margin-top: 16px; }
+  .walkthrough :is(th,td) { overflow-wrap: anywhere; }
+  @media (max-width: 520px) {
+    .walkthrough :is(th,td) { font-size: 13px; padding: 8px 4px; }
+  }
+</style>

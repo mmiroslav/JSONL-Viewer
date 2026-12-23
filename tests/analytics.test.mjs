@@ -12,6 +12,8 @@ test('traffic sources are fixed labels even with a sensitive URL', () => {
     ['https://notproducthunt.com/secret', '', 'other'],
     ['https://producthunt.com.evil.example', '', 'other'],
     ['', '?ref=producthunt', 'product_hunt'],
+    ['', '?ref=mac_app', 'mac_app'],
+    ['', '?ref=mac_app_private', 'direct_or_unknown'],
     ['', '?ref=producthunt&utm_source=producthunt', 'product_hunt'],
     ['', '?ref=producthunt&private=value', 'product_hunt'],
     ['', '?utm_source=ProductHunt', 'product_hunt'],
@@ -406,10 +408,23 @@ test('only allowlisted ChatGPT campaign values override the host, after director
   ]);
 });
 
+test('comparison help accepts only the fixed app ref and keeps both topic URLs clean', () => {
+  for (const fragment of ['match-by', 'outcome']) {
+    const { win, requests } = browser('/guides/compare-jsonl-files?ref=mac_app&private=SECRET#' + fragment);
+    installAnalytics(token, host, win);
+    const page = requests.find(request => request.event === '$pageview');
+    assert.equal(page.properties.source, 'mac_app');
+    assert.equal(page.properties.page, 'compare_jsonl');
+    assert.equal(page.properties.$current_url, 'https://jsonlviewer.app/guides/compare-jsonl-files');
+    assert.doesNotMatch(page.opts.body, /SECRET|ref=mac_app|#outcome|#match-by/);
+  }
+});
+
 test('registered guides retain their page and clean URL through store clicks and exits', () => {
   for (const [path, name] of [
     ['/guides/follow-ndjson-log-mac', 'follow_ndjson'],
     ['/guides/inspect-codex-jsonl', 'inspect_codex'],
+    ['/guides/compare-jsonl-files', 'compare_jsonl'],
   ]) {
     const { win, requests } = browser(path + '/?utm_source=chatgpt.com&prompt=SECRET#SECRET');
     win.document.referrer = 'https://external.example/SECRET';

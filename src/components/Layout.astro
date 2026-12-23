@@ -4,7 +4,7 @@ import site from '../data/site.json';
 import Icon from './Icon.astro';
 import { guides, routes } from '../routes.js';
 import Discovery from './Discovery.astro';
-const { title, description, home = false, missing = false, guide } = Astro.props;
+const { title, description, home = false, missing = false, noindex = false, guide } = Astro.props;
 const path = Astro.url.pathname.replace(/(index)?\.html$/, '');
 const url = new URL(path, Astro.site);
 const preview = guide ? site.features.find(item => item.id === guide.feature)! : site.features[0];
@@ -17,7 +17,8 @@ const image = new URL(preview.image, Astro.site);
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+  {(missing || noindex) && <meta name="robots" content="noindex" />}
+  {!missing && <link rel="canonical" href={url} />}
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />

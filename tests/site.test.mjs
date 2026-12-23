@@ -79,7 +79,10 @@ test('Search metadata uses the public host and clean URLs', () => {
     const canonical = 'https://jsonlviewer.app/' + page.replace(/^(index)?\.html$|\.html$/, '');
     assert.ok(html.includes('rel="canonical" href="' + canonical + '"'), page);
     assert.ok(html.includes('property="og:url" content="' + canonical + '"'), page);
-    assert.ok(sitemap.includes('<loc>' + canonical + '</loc>'), page);
+    const listed = page !== 'guides/compare-jsonl-files.html';
+    assert.equal(sitemap.includes('<loc>' + canonical + '</loc>'), listed, page);
+    assert.equal(html.includes('name="robots" content="noindex"'), !listed, page);
+    if (listed) assert.doesNotMatch(html, /compare-jsonl-files/);
     assert.equal(html.match(/<h1(?:\s|>)/g)?.length, 1, page);
   }
 });
@@ -135,7 +138,7 @@ test('App Store links, the latest version and fictional demo records are present
 });
 
 test('Route registry, generated pages, guide navigation and sitemap agree', () => {
-  const indexed = pages.filter(p => p !== '404.html');
+  const indexed = pages.filter(p => p !== '404.html' && p !== 'guides/compare-jsonl-files.html');
   const expected = routes.map(({ path }) => path).sort();
   assert.equal(new Set(routes.map(route => route.name)).size, routes.length);
   assert.deepEqual(indexed.map(p => '/' + p.replace(/^(index)?\.html$|\.html$/, '')).sort(), expected);

@@ -1,4 +1,4 @@
-import { routes } from './routes.js';
+import { comparisonPreview, routes } from './routes.js';
 
 // Only known routes and explicit actions. Never forward a browser URL or DOM text.
 const site = 'https://jsonlviewer.app';
@@ -57,6 +57,7 @@ function campaignSource(search) {
   for (const key of ['ref', 'utm_source']) {
     const tag = params.get(key)?.toLowerCase();
     if (!tag) continue;
+    if (key === 'ref' && tag === 'mac_app') return 'mac_app';
     const match = directories.find(d => d.source === tag || d.domain === tag || d.tags.includes(tag));
     if (match) return match.source;
     if (key === 'utm_source' && ['chatgpt.com', 'chatgpt', 'chat.openai.com'].includes(tag)) return 'chatgpt';
@@ -133,7 +134,7 @@ export function installAnalytics(token, host, win = window) {
       navigator.doNotTrack === '1' || !crypto?.randomUUID) return;
 
   const path = location.pathname.replace(/\/$/, '') || '/';
-  const route = routes.find(route => route.path === path);
+  const route = [comparisonPreview, ...routes].find(route => route.path === path);
   const page = route?.name ?? 'other';
   const pathname = route?.path ?? '/404';
   const pageviewId = crypto.randomUUID();
