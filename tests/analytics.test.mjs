@@ -408,6 +408,26 @@ test('only allowlisted ChatGPT campaign values override the host, after director
   ]);
 });
 
+test('App Store marketing and support tags identify visits without forwarding URL parameters', () => {
+  verifyReferral('appstore', [
+    ['', '?ref=appstore', undefined, 'appstore'],
+    ['https://www.google.com/SECRET', '?ref=AppStore&utm_source=hn', 'google.com', 'appstore'],
+  ]);
+  assert.equal(trafficSource('', '?ref=appstore_private'), 'direct_or_unknown');
+  assert.equal(trafficSource('', '?utm_source=appstore'), 'direct_or_unknown');
+  const { win, requests } = browser('/support?ref=appstore&private=SECRET#SECRET');
+  installAnalytics(token, host, win);
+  win.dispatchEvent(new Event('pagehide'));
+  assert.deepEqual(requests.map(r => r.event), ['$pageview', '$pageleave']);
+  for (const { properties, opts } of requests) {
+    assert.equal(properties.source, 'appstore');
+    assert.equal(properties.$utm_source, 'appstore');
+    assert.equal(properties.page, 'support');
+    assert.equal(properties.$current_url, 'https://jsonlviewer.app/support');
+    assert.doesNotMatch(opts.body, /SECRET|ref=|website15|pt=|ct=/);
+  }
+});
+
 test('comparison help accepts only the fixed app ref and keeps both topic URLs clean', () => {
   for (const fragment of ['match-by', 'outcome']) {
     const { win, requests } = browser('/guides/compare-jsonl-files?ref=mac_app&private=SECRET#' + fragment);

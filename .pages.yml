@@ -9,7 +9,8 @@ content:
     fields:
       - {name: product, label: App name, type: string, required: true}
       - {name: developer, label: Developer, type: string, required: true}
-      - {name: download, label: Mac App Store URL, type: string, required: true}
+      - {name: listing, label: Mac App Store URL for search engines and GitHub Pages, type: string, required: true}
+      - {name: download, label: Apple campaign URL for download buttons, type: string, required: true}
       - {name: email, label: Support email, type: string, required: true}
       - {name: requirement, label: System requirement, type: string, required: true}
       - {name: headline, label: Main headline, type: string, required: true}

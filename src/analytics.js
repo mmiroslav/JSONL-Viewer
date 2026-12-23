@@ -58,6 +58,7 @@ function campaignSource(search) {
     const tag = params.get(key)?.toLowerCase();
     if (!tag) continue;
     if (key === 'ref' && tag === 'mac_app') return 'mac_app';
+    if (key === 'ref' && tag === 'appstore') return 'appstore';
     const match = directories.find(d => d.source === tag || d.domain === tag || d.tags.includes(tag));
     if (match) return match.source;
     if (key === 'utm_source' && ['chatgpt.com', 'chatgpt', 'chat.openai.com'].includes(tag)) return 'chatgpt';

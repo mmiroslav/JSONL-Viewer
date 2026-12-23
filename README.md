@@ -83,6 +83,10 @@ To undo a release, revert its commit in GitHub. For a quick recovery, use Cloudf
 
 ## Website interaction analytics
 
+The Mac App Store listing links to the homepage and support page with `?ref=appstore`. Both visits use the fixed source `appstore`. The app’s Compare Runs help links still use `?ref=mac_app`. Neither tag identifies an individual visitor or the language of their listing.
+
+The download buttons on jsonlviewer.app use the same Apple-generated `website15` campaign URL from `src/data/site.json`. Keep `listing` free of campaign parameters for structured data and the GitHub Pages mirror. The README also uses the plain link. Compare click counts with aggregate results in [App Store Connect Campaigns](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links/). Apple may withhold low-volume results. A click alone does not establish a download or identify an app installation.
+
 The static site uses the [PostHog Capture API](https://posthog.com/docs/api/capture) for page views and explicit actions on https://jsonlviewer.app only. Cloudflare Web Analytics handles traffic separately. Localhost, Workers preview domains and the GitHub Pages mirror are excluded.
 
 Before the first cookieless deployment, enable **Settings → Project → Web analytics → Enable cookieless tracking** in the JSONL Viewer EU project. With this disabled, [PostHog discards cookieless events](https://posthog.com/docs/data/ingestion-warnings#discarded-cookieless-event-because-cookieless-tracking-is-disabled) even if they appear in Live events. Keep Discard client IP data on. Check stored events and the Web Analytics report after publishing. For rollback, restore the previous build before turning off cookieless processing.

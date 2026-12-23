@@ -50,7 +50,10 @@ test('GitHub Pages serves the same interface under /JSONL-Viewer/ and preserves 
       .replaceAll(prefix + 'assets/astro/', '/_astro/')
       .replaceAll(prefix, '/')
       .replace(/href="(\/[\w/-]+)\.html(?=["#])/g, 'href="$1');
-    assert.equal(normalized.trim(), body(read('dist/' + page)).trim(), 'Refresh ' + page + ' with npm run pages:sync');
+    const main = body(read('dist/' + page))
+      .replaceAll(site.download.replaceAll('&', '&amp;'), site.listing)
+      .replaceAll(site.download, site.listing);
+    assert.equal(normalized.trim(), main.trim(), 'Refresh ' + page + ' with npm run pages:sync');
     for (const ref of localRefs(published)) {
       if (ref.startsWith('#')) continue;
       assert.ok(ref.startsWith(prefix), page + ' ' + ref);
@@ -125,9 +128,27 @@ test('Feature screenshots open a shared dialog on the page', () => {
   });
 });
 
+test('Only download buttons on the main site use the Apple website15 campaign', () => {
+  const listing = 'https://apps.apple.com/app/id6825844945';
+  const campaign = 'https://apps.apple.com/app/apple-store/id6825844945?pt=129328269&ct=website15&mt=8';
+  for (const page of pages) {
+    for (const [prefix, expected] of [['dist/', campaign], ['', listing]]) {
+      const html = read(prefix + page);
+      const buttons = [...html.matchAll(/<a\b[^>]*data-store="[^"]+"[^>]*>/g)];
+      assert.ok(buttons.length >= 2, prefix + page);
+      for (const [button] of buttons) {
+        const href = button.match(/href="([^"]+)"/)[1].replaceAll('&amp;', '&');
+        assert.equal(href, expected, prefix + page);
+      }
+      assert.doesNotMatch(html.replace(/<a\b[^>]*data-store="[^"]+"[^>]*>/g, ''), /website15|pt=129328269/);
+    }
+  }
+  assert.doesNotMatch(read('dist/sitemap.xml'), /website15|ref=appstore/);
+});
+
 test('App Store links, the latest version and fictional demo records are present', () => {
   assert.equal(new URL(site.download).hostname, 'apps.apple.com');
-  assert.ok(home.includes('href="' + site.download + '"'));
+  assert.ok(home.replaceAll('&amp;', '&').includes('href="' + site.download + '"'));
   assert.ok(home.includes('v' + releases.toSorted((a,b) => b.date.localeCompare(a.date))[0].version));
   assert.ok(home.includes('service_unavailable'));
   assert.ok(home.includes('sync-worker.ndjson'));
@@ -168,8 +189,8 @@ test('Structured facts and breadcrumbs match visible content on both hosts', () 
   assert.equal(web.name, site.product);
   assert.equal(app['@type'], 'SoftwareApplication');
   assert.equal(app.name, web.name);
-  assert.equal(app.downloadUrl, site.download);
-  assert.equal(app.offers.url, site.download);
+  assert.equal(app.downloadUrl, site.listing);
+  assert.equal(app.offers.url, site.listing);
   assert.equal(app.offers.price, 0);
   assert.equal(app.author.name, site.developer);
   assert.equal(app.operatingSystem, site.requirement);

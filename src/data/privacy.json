@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "sections": [
     {
       "title": "Your files",
@@ -43,7 +43,7 @@
     },
     {
       "title": "Website",
-      "text": "GitHub Pages and Cloudflare may process connection data such as your IP address to deliver and protect these pages. We use Cloudflare Web Analytics on jsonlviewer.app to measure traffic, referring sites and page performance. Apple handles downloads and App Store activity under its own privacy policy."
+      "text": "GitHub Pages and Cloudflare may process connection data such as your IP address to deliver and protect these pages. We use Cloudflare Web Analytics on jsonlviewer.app to measure traffic, referring sites and page performance. App Store links on jsonlviewer.app use the same campaign tag for everyone so Apple can report how many downloads came from this website. Apple handles downloads and App Store activity under its own privacy policy."
     },
     {
       "title": "What we measure on jsonlviewer.app",

@@ -1,5 +1,6 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import site from '../src/data/site.json' with { type: 'json' };
 
 // The existing GitHub Pages publishing source is the root of main.
 // Leave dist/ untouched so the same build also works on the Cloudflare domain.
@@ -27,8 +28,10 @@ for (const asset of readdirSync('dist/_astro', { recursive: true })) {
 }
 
 const files = pages.map(name => {
-  // Only rebase root-relative paths. Canonical and Open Graph URLs belong to jsonlviewer.app.
+  // Keep the main site's Apple campaign off the mirror. Canonical and Open Graph URLs stay intact.
   const html = readFileSync('dist/' + name, 'utf8')
+    .replace(/\bhref="(https:\/\/apps\.apple\.com\/[^"]+)"/g, (attr, url) =>
+      url.replaceAll('&amp;', '&') === site.download ? 'href="' + site.listing + '"' : attr)
     .replace(/\b(href|src)="(\/(?!\/)[^"]*)"/g, (_, attr, ref) => attr + '="' + pagesPath(ref) + '"')
     .replace(/\bsrcset="([^"]+)"/g, (_, value) =>
       'srcset="' + value.replace(/(^|,\s*)(\/(?!\/)[^\s,]+)/g, (_, space, ref) => space + pagesPath(ref)) + '"');

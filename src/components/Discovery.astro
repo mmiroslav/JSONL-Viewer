@@ -18,8 +18,8 @@ const data = guide ? {
       '@type': 'SoftwareApplication', name: site.product, url: absolute('/'),
       author: { '@type': 'Person', name: site.developer },
       applicationCategory: 'DeveloperApplication', operatingSystem: site.requirement,
-      softwareVersion: latest.version, image, downloadUrl: site.download,
-      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', url: site.download },
+      softwareVersion: latest.version, image, downloadUrl: site.listing,
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', url: site.listing },
     },
   ],
 };
