@@ -8,7 +8,7 @@ import { entries } from '../data/releases.json';
 const current = entries.toSorted((a, b) => b.date.localeCompare(a.date))[0];
 ---
 <Layout home title="JSONL Viewer for Mac · Search JSONL and NDJSON without Terminal"
-  description="Open local logs from Finder, search nested fields and follow matching lines in a free, read-only Mac app. No scripts or uploads required.">
+  description="Open JSON Lines and NDJSON files from Finder with a free, read-only JSONL reader for Mac. Search nested fields and follow new entries without Terminal.">
   <div class="stage">
     <div class="hero wrap">
       <a class="release" href="/changelog"><span>v{current.version}</span> What’s new <Icon name="next" size={13} /></a>
@@ -28,8 +28,13 @@ const current = entries.toSorted((a, b) => b.date.localeCompare(a.date))[0];
   <section id="tasks" class="tasks wrap" aria-labelledby="tasks-title">
     <div class="task-title">
       <p class="eyebrow">In the Mac app</p>
-      <h2 id="tasks-title">A Mac GUI for everyday log checks</h2>
-      <p>Use the Mac app’s graphical interface to search, compare fields and follow new entries.</p>
+      <h2 id="tasks-title">A Mac GUI for logs and exports</h2>
+      <p>Open a file in JSONL Viewer to see each record as a row with its original line number.</p>
+    </div>
+    <div class="task">
+      <div><h3>Open a JSONL file</h3><span>Finder · Open With</span></div>
+      <p>When two conversations share a file, search for a thread ID to see which reply belongs to each question.</p>
+      <a href="/guides/jsonl-file-reader-mac">Read a sample chat <Icon name="arrow" size={16}/></a>
     </div>
     <div class="task">
       <div><h3>Find a request ID</h3><span>Text search · <code>grep</code></span></div>

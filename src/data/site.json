@@ -6,7 +6,7 @@
   "requirement": "macOS 14 or later",
   "headline": "Search JSONL logs",
   "platform": "without Terminal",
-  "intro": "Open JSON Lines and NDJSON files from Finder. Search nested fields and follow new matches in JSONL Viewer, a free, read-only Mac app.",
+  "intro": "Open JSON Lines and NDJSON files from Finder. Search nested fields and follow new entries in a free, read-only JSONL reader for Mac.",
   "features": [
     {
       "id": "browse",

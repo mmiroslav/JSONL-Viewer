@@ -1,6 +1,12 @@
 // One entry per indexable HTML page. Names are stable analytics labels.
 export const guides = [
   {
+    path: '/guides/jsonl-file-reader-mac', name: 'jsonl_reader',
+    title: 'JSONL File Reader for Mac',
+    description: 'Open a .jsonl file from Finder and read one record per row. Try a four-line chat export to see how to match a reply to the right conversation.',
+    sample: 'messages.jsonl', feature: 'fields',
+  },
+  {
     path: '/guides/follow-ndjson-log-mac', name: 'follow_ndjson',
     title: 'Follow a growing NDJSON log on Mac without Terminal',
     description: 'Track one checkout request as the log grows. Start with a 503 on line 2, append a retry and watch the same request return 200 on line 3.',

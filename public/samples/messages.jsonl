@@ -1,0 +1,4 @@
+{"thread":"A17","from":"Customer","message":"When will my parcel arrive?"}
+{"thread":"B04","from":"Customer","message":"Can I change my delivery day?"}
+{"thread":"B04","from":"Support","message":"We moved it to Friday."}
+{"thread":"A17","from":"Support","message":"Your parcel is due Thursday.","delivery":{"window":"9–11 am"}}

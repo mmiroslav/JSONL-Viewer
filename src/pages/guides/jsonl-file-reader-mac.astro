@@ -1,0 +1,76 @@
+---
+import { readFileSync } from 'node:fs';
+import WorkedGuide from '../../components/WorkedGuide.astro';
+import Icon from '../../components/Icon.astro';
+
+const messages = readFileSync('public/samples/messages.jsonl', 'utf8').trimEnd()
+  .split('\n').map(line => JSON.parse(line));
+---
+<WorkedGuide caption="The Fields panel lets you choose which text appears in each row. This example uses a different file, gateway.jsonl, with the message inside payload.text.">
+  <section id="chat">
+    <h2>Which day will the parcel arrive?</h2>
+    <p>A JSON Lines file stores one JSON value per line. In this example, each line is a message. The two conversations are mixed together, so the first reply you see might belong to someone else.</p>
+    <div class="chat">
+      <div class="filter">
+        <label><input type="checkbox" aria-controls="chat-rows" /> Show only thread A17</label>
+        <span aria-live="polite"><span class="total">4</span><span class="matches">2</span> of 4 lines</span>
+      </div>
+      <div id="chat-rows">
+        {messages.map((row, i) => <details data-thread={row.thread}>
+          <summary>
+            <span class="line"><Icon name="next" size={12}/><span class="line-number">Line {i + 1}</span></span>
+            <span class="thread">{row.thread}</span>
+            <span class="sender">{row.from}</span>
+            <span class="message">{row.message}</span>
+          </summary>
+          <pre><code>{JSON.stringify(row, null, 2)}</code></pre>
+        </details>)}
+      </div>
+    </div>
+    <p>Show only <strong>A17</strong>, then expand line 4. The parcel is due <strong>Thursday, 9–11 am</strong>. The time is in <code>delivery.window</code>, outside the message text. Friday belongs to B04.</p>
+  </section>
+  <section id="open">
+    <h2>Open a JSONL file on your Mac</h2>
+    <ol>
+      <li>In Finder, Control-click <code>messages.jsonl</code> and choose <strong>Open With → JSONL Viewer</strong>. If you already have the app open, drag the file into its window.</li>
+      <li>Press <strong>⌘F</strong> and search for <code>A17</code>. Lines 1 and 4 stay visible with their original numbers. The app searches every field, even when the thread ID isn’t a visible column.</li>
+      <li>Select line 4 and press <strong>Space</strong>. Choose <strong>JSON</strong> to see the delivery window, or <strong>Raw line</strong> to see exactly what was saved.</li>
+    </ol>
+    <p>Clear the search to see all four messages again. You can use the same steps with <code>.ndjson</code> and <code>.jsonlines</code> files.</p>
+  </section>
+  <section id="fields">
+    <h2>What if your export looks different?</h2>
+    <p>Some exports use <code>content</code> or <code>text</code> instead of <code>message</code>. Expand a row and look in <strong>All fields</strong> for the text you want to read. Press <strong>⌥⌘I</strong> to open Fields, choose that field for <strong>Main message</strong> and select <strong>Save for This File</strong>.</p>
+  </section>
+  <section slot="more" id="format">
+    <h2>Why do I see just one row?</h2>
+    <p>If the whole file is a JSON array on one line, the reader shows one record. Renaming a <code>.json</code> file to <code>.jsonl</code> won’t split it up. If the exporting app offers a choice, select JSON Lines or NDJSON to get one record per line.</p>
+    <p>For a line marked <strong>Invalid JSON</strong>, open <strong>Raw line</strong> and check whether the record spans several lines. <a href="/guides#missing-fields">Troubleshoot missing fields and broken lines →</a></p>
+  </section>
+</WorkedGuide>
+
+<style>
+  .chat {margin:22px 0; border:1px solid var(--line); border-radius:14px; overflow:hidden; font-size:15px}
+  .filter, summary {padding:14px 18px}
+  .filter {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; background:#f1f6ff}
+  label, .line {display:flex; align-items:center; gap:8px}
+  label {font-weight:600; cursor:pointer}
+  input {margin:0; width:17px; height:17px; accent-color:var(--blue)}
+  .filter > span, .line {color:var(--sub); font-size:14px; font-variant-numeric:tabular-nums}
+  .matches, .chat:has(input:checked) :is(.total, [data-thread="B04"]) {display:none}
+  .chat:has(input:checked) .matches {display:inline}
+  details {border-top:1px solid var(--line)}
+  summary {display:grid; grid-template-columns:74px 52px 90px 1fr; gap:10px; align-items:center; list-style:none; line-height:1.45}
+  summary::-webkit-details-marker {display:none}
+  summary:hover, details[open] summary {background:#f8faff}
+  summary:focus-visible {outline-offset:-3px}
+  details[open] .line :global(svg) {transform:rotate(90deg)}
+  .thread {color:var(--blue); font:600 14px ui-monospace,Menlo,monospace}
+  .sender {font-weight:600}
+  .chat pre {margin:0; border-radius:0}
+  @media (max-width:640px) {
+    .filter, summary {padding:12px 14px}
+    summary {grid-template-columns:68px 42px 1fr; gap:6px}
+    .message {grid-column:1/-1; padding-left:20px}
+  }
+</style>

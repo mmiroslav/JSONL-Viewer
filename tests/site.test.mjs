@@ -231,7 +231,24 @@ function sample(name) {
   return text.trimEnd().split('\n').map(line => JSON.parse(line));
 }
 
-test('The three examples reproduce the stated lines and nested values', () => {
+test('Reader guide shows the downloadable chat in source order and keeps the right reply', () => {
+  const rows = sample('messages.jsonl');
+  const html = read('dist/guides/jsonl-file-reader-mac.html');
+  assert.match(html, /<h1>JSONL File Reader for Mac<\/h1>/);
+  assert.match(html, /Open With → JSONL Viewer/);
+  assert.match(html, /<title>JSONL File Reader for Mac · JSONL Viewer<\/title>/);
+  assert.equal(rows.length, 4);
+  assert.deepEqual(rows.flatMap((row, i) => row.thread === 'A17' ? [i + 1] : []), [1, 4]);
+  assert.equal(rows[3].delivery.window, '9–11 am');
+  const preview = html.split('id="chat-rows"')[1].split('</section>')[0];
+  assert.deepEqual([...preview.matchAll(/data-thread="([^"]+)"/g)].map(m => m[1]), rows.map(row => row.thread));
+  for (const row of rows) assert.ok(preview.includes(row.message));
+  assert.match(preview, /Thursday/);
+  assert.match(preview, /9–11 am/);
+  assert.doesNotMatch(html, /type="file"/);
+});
+
+test('The log and trace examples reproduce the stated lines and nested values', () => {
   const logs = read('src/samples/application.jsonl').trimEnd().split('\n').map(line => JSON.parse(line));
   assert.deepEqual(logs.flatMap((row, i) => row.error?.code === 'service_unavailable' ? [i + 1] : []), [5]);
   assert.equal(logs[4].request.status, 503);
@@ -256,7 +273,7 @@ test('The three examples reproduce the stated lines and nested values', () => {
 
 test('Homepage presents the Mac GUI and matches its search and sharing metadata', () => {
   const title = 'JSONL Viewer for Mac · Search JSONL and NDJSON without Terminal';
-  const description = 'Open local logs from Finder, search nested fields and follow matching lines in a free, read-only Mac app. No scripts or uploads required.';
+  const description = 'Open JSON Lines and NDJSON files from Finder with a free, read-only JSONL reader for Mac. Search nested fields and follow new entries without Terminal.';
   for (const prefix of ['dist/', '']) {
     const html = read(prefix + 'index.html');
     assert.ok(html.includes('<title>' + title + '</title>'));
@@ -264,6 +281,8 @@ test('Homepage presents the Mac GUI and matches its search and sharing metadata'
     assert.ok(html.includes('property="og:title" content="' + title + '"'));
     assert.ok(html.includes('property="og:description" content="' + description + '"'));
     assert.match(html, /<h1>Search JSONL logs <em>without Terminal<\/em><\/h1>/);
+    assert.match(html, /<div class="hero wrap">.*?<p>[^<]*JSONL reader for Mac/s);
+    assert.match(html, /href="(?:\/JSONL-Viewer)?\/guides\/jsonl-file-reader-mac(?:\.html)?">Read a sample chat/);
     assert.match(html, /href="#demo">Try a sample log/);
     assert.match(read(prefix + 'privacy.html'), /Try a sample log/);
     const tasks = html.match(/<section id="tasks".*?<\/section>/s)[0];

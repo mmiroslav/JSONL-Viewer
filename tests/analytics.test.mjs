@@ -444,6 +444,7 @@ test('registered guides retain their page and clean URL through store clicks and
   for (const [path, name] of [
     ['/guides/follow-ndjson-log-mac', 'follow_ndjson'],
     ['/guides/inspect-codex-jsonl', 'inspect_codex'],
+    ['/guides/jsonl-file-reader-mac', 'jsonl_reader'],
     ['/guides/compare-jsonl-files', 'compare_jsonl'],
   ]) {
     const { win, requests } = browser(path + '/?utm_source=chatgpt.com&prompt=SECRET#SECRET');
